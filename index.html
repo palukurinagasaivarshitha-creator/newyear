@@ -1,0 +1,3015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>You &amp; Me — 2027 Guided Memory Tour</title>
+
+  <!-- Romantic & Clean Google Fonts with elegant system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Classic UMD Three.js r128 (reliable across mobile browsers & Instagram WebView) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-top: #070314;
+      --bg-mid: #1a0f3b;
+      --bg-bot: #3d1c58;
+      --accent: #ff6ba8;
+      --accent-2: #ff9bc7;
+      --gold: #ffbe66;
+      --gold-light: #ffe7b8;
+      --glass-bg: rgba(14, 9, 30, 0.78);
+      --glass-border: rgba(255, 224, 178, 0.24);
+      --text-main: #fff8f0;
+      --text-muted: rgba(255, 241, 226, 0.72);
+      --font-script: 'Great Vibes', 'Playfair Display', Georgia, cursive;
+      --font-serif: 'Playfair Display', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, var(--bg-bot) 0%, var(--bg-mid) 45%, var(--bg-top) 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      user-select: none;
+    }
+
+    /* Graceful starry CSS fallback if WebGL / CDN is slow or unavailable */
+    #css-starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 22%, rgba(255,248,220,0.85), transparent),
+        radial-gradient(1px 1px at 32% 14%, rgba(255,220,180,0.72), transparent),
+        radial-gradient(2px 2px at 68% 18%, rgba(255,255,255,0.88), transparent),
+        radial-gradient(1.2px 1.2px at 84% 34%, rgba(255,230,190,0.75), transparent),
+        radial-gradient(1.5px 1.5px at 22% 48%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1px 1px at 78% 58%, rgba(255,200,220,0.68), transparent),
+        radial-gradient(1.5px 1.5px at 48% 10%, rgba(255,245,210,0.9), transparent),
+        radial-gradient(1px 1px at 90% 12%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1.5px 1.5px at 12% 76%, rgba(255,215,170,0.65), transparent),
+        radial-gradient(1px 1px at 64% 82%, rgba(255,180,220,0.55), transparent);
+      opacity: 0.92;
+    }
+
+    #scene-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .hidden { display: none !important; }
+    .font-script { font-family: var(--font-script); }
+    .font-serif { font-family: var(--font-serif); }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.56);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--text-main);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+    }
+    .glass-pill:hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 215, 160, 0.58); }
+    .glass-pill:active { transform: scale(0.96); }
+
+    .cta-pill {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--accent) 100%);
+      color: #1c0b22;
+      font-weight: 700;
+      border: 1px solid rgba(255, 248, 232, 0.8);
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(255, 107, 168, 0.34), 0 0 18px rgba(255, 190, 102, 0.26);
+      transition: transform 0.18s ease, filter 0.18s ease;
+      font-family: var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+    }
+    .cta-pill:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .cta-pill:active { transform: scale(0.97); }
+    .cta-pill:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .mini-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 190, 102, 0.16);
+      border: 1px solid rgba(255, 190, 102, 0.36);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: max(68px, calc(env(safe-area-inset-top) + 56px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 160;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-light);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Top HUD Bar */
+    #top-bar {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    #top-bar > * { pointer-events: auto; }
+    .top-group { display: flex; align-items: center; gap: 6px; }
+    .top-btn { height: 40px; padding: 0 13px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .top-sq { width: 40px; padding: 0; }
+
+    body.clean-reel #top-bar { opacity: 0; pointer-events: none; transform: translateY(-10px); }
+    body.clean-reel #nav-bar { opacity: 0.38; }
+    body.clean-reel #nav-bar:hover { opacity: 1; }
+
+    #reel-restore-btn {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      z-index: 90;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    /* Bottom Guided Tour Nav Bar */
+    #nav-bar {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      max-width: calc(100vw - 20px);
+      transition: opacity 0.3s ease;
+    }
+    .nav-arrow { width: 38px; height: 38px; min-height: 38px; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+    #btn-next-pill { height: 38px; min-height: 38px; padding: 0 15px; font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+    .nav-dots { display: flex; align-items: center; gap: 5px; padding: 0 4px; }
+    .nav-dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.3);
+      border: none; padding: 0; cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .nav-dot.active {
+      width: 20px;
+      background: linear-gradient(90deg, var(--gold), var(--accent));
+      box-shadow: 0 0 10px rgba(255, 107, 168, 0.72);
+    }
+
+    @media (max-width: 680px) {
+      .nav-dots { display: none; }
+      #btn-next-pill { padding: 0 13px; font-size: 11.5px; }
+      .top-btn span.lbl-hide-sm { display: none; }
+      .top-btn { padding: 0 11px; }
+    }
+
+    /* Viewer Loading / Error Overlay */
+    #viewer-status-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 35%, rgba(61,28,88,0.92), rgba(7,3,20,0.97));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      text-align: center;
+    }
+    .spinner {
+      width: 40px; height: 40px;
+      border-radius: 999px;
+      border: 3px solid rgba(255,224,178,0.22);
+      border-top-color: var(--gold);
+      animation: spin 0.9s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Passcode Lock Screen */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(7, 4, 18, 0.45);
+      backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(9px);
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #lock-screen.unlocked { opacity: 0; visibility: hidden; pointer-events: none; }
+    .lock-card {
+      width: 100%;
+      max-width: 344px;
+      border-radius: 28px;
+      padding: 26px 22px 22px;
+      text-align: center;
+    }
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 14px 0 10px;
+    }
+    .pin-dot {
+      width: 14px; height: 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 224, 178, 0.55);
+      background: transparent;
+      transition: all 0.16s ease;
+    }
+    .pin-dot.filled {
+      background: var(--gold);
+      border-color: var(--gold-light);
+      box-shadow: 0 0 14px rgba(255, 190, 102, 0.7);
+      transform: scale(1.12);
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .key-btn {
+      height: 48px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .key-btn:hover { background: rgba(255,255,255,0.16); border-color: rgba(255,224,178,0.45); }
+    .key-btn:active { transform: scale(0.94); }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shakeX 0.36s ease; }
+
+    /* Tour Stop Overlay Cards */
+    #stop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(68px, calc(env(safe-area-inset-top) + 56px)) 14px max(84px, calc(env(safe-area-inset-bottom) + 70px));
+    }
+    .stop-card {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 410px;
+      max-height: 100%;
+      overflow-y: auto;
+      border-radius: 26px;
+      padding: 20px;
+      animation: fadeUp 0.42s cubic-bezier(.22, 1, .36, 1);
+    }
+    .stop-card.align-bottom { align-self: flex-end; max-width: 430px; }
+    .stop-card.wide { max-width: 470px; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .stop-card::-webkit-scrollbar { width: 4px; }
+    .stop-card::-webkit-scrollbar-thumb { background: rgba(255,214,155,0.3); border-radius: 99px; }
+
+    /* Live Timer Grid */
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .timer-cell {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,224,178,0.2);
+      border-radius: 12px;
+      padding: 8px 2px;
+      text-align: center;
+    }
+    .timer-num { font-size: 16px; font-weight: 700; color: var(--gold-light); font-variant-numeric: tabular-nums; }
+    .timer-lbl { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-top: 2px; }
+
+    /* 3D Flip Polaroid Card */
+    .polaroid-stage {
+      perspective: 1100px;
+      width: 100%;
+      max-width: 264px;
+      height: 314px;
+      margin: 10px auto 12px;
+      cursor: pointer;
+    }
+    .polaroid-inner {
+      position: relative;
+      width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(.22, 1, .36, 1);
+    }
+    .polaroid-inner.flipped { transform: rotateY(180deg); }
+    .polaroid-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+    .polaroid-front {
+      background: #fcf6ec;
+      color: #261b18;
+      padding: 11px 11px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+    .polaroid-front img {
+      width: 100%; flex: 1; min-height: 0;
+      object-fit: cover; border-radius: 10px; background: #140d2a;
+    }
+    .polaroid-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(155deg, #24163c 0%, #140b24 100%);
+      border: 1.5px solid rgba(255, 224, 178, 0.45);
+      color: var(--text-main);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    /* Outdoor Cinema Frame */
+    .cinema-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 224, 178, 0.36);
+      background: #0d0820;
+    }
+    .cinema-frame img, .cinema-frame video {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate(0,0); }
+      50% { transform: scale(1.1) translate(-1.5%, -1.5%); }
+      100% { transform: scale(1) translate(0,0); }
+    }
+    .ken-burns { animation: kenBurns 12s ease-in-out infinite; }
+    .cinema-play-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(10, 6, 22, 0.42);
+      cursor: pointer;
+    }
+
+    /* Voice Note Orb */
+    .voice-orb-wrap {
+      position: relative;
+      width: 96px; height: 96px;
+      margin: 10px auto 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .voice-ring {
+      position: absolute; inset: 0; border-radius: 999px;
+      border: 2px solid rgba(255, 107, 168, 0.55); opacity: 0;
+    }
+    .voice-playing .voice-ring { animation: pulseRing 1.8s ease-out infinite; }
+    .voice-playing .voice-ring:nth-child(2) { animation-delay: 0.6s; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.85; }
+      100% { transform: scale(1.48); opacity: 0; }
+    }
+    .voice-btn {
+      position: relative; z-index: 2;
+      width: 68px; height: 68px; border-radius: 999px;
+      border: 2px solid rgba(255, 236, 200, 0.85);
+      background: linear-gradient(135deg, var(--gold), var(--accent));
+      color: #1c0b22; font-size: 22px; cursor: pointer;
+      box-shadow: 0 0 26px rgba(255, 107, 168, 0.5);
+    }
+    .wave-bars {
+      display: flex; align-items: center; justify-content: center; gap: 4px; height: 22px; margin-bottom: 6px;
+    }
+    .wave-bar { width: 4px; height: 6px; border-radius: 99px; background: var(--gold-light); transition: height 0.2s ease; }
+    .voice-playing .wave-bar { animation: waveBounce 0.9s ease-in-out infinite; }
+    .voice-playing .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .voice-playing .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .voice-playing .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .voice-playing .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    @keyframes waveBounce { 0%, 100% { height: 6px; } 50% { height: 20px; } }
+
+    /* Quiz Options */
+    .quiz-opt {
+      width: 100%; text-align: left; padding: 11px 13px; border-radius: 12px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+      color: #fff; font-size: 13px; cursor: pointer; transition: all 0.18s ease;
+      font-family: var(--font-sans); min-height: 44px;
+    }
+    .quiz-opt:hover { background: rgba(255,255,255,0.16); border-color: var(--gold); }
+    .quiz-opt.correct { background: rgba(52, 211, 153, 0.28); border-color: #34d399; color: #d1fae5; }
+    .quiz-opt.wrong { background: rgba(251, 113, 133, 0.28); border-color: #fb7185; color: #ffe4e6; }
+
+    /* Scratch-off Card */
+    .scratch-box {
+      position: relative;
+      width: 100%; height: 156px;
+      border-radius: 18px; overflow: hidden;
+      border: 1.5px solid rgba(255, 224, 178, 0.45);
+      background: linear-gradient(135deg, #2e1748 0%, #5c2258 100%);
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 16px;
+      touch-action: none;
+    }
+    #scratch-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      cursor: crosshair; touch-action: none;
+      transition: opacity 0.5s ease;
+    }
+
+    /* Envelopes */
+    .env-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .env-card {
+      background: rgba(255,245,230,0.08);
+      border: 1px solid rgba(255,224,178,0.25);
+      border-radius: 16px; padding: 12px 10px;
+      text-align: center; cursor: pointer; transition: all 0.2s ease;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      min-height: 82px;
+    }
+    .env-card:hover { background: rgba(255,245,230,0.14); border-color: var(--gold); transform: translateY(-2px); }
+    .wax-seal {
+      width: 34px; height: 34px; border-radius: 999px;
+      background: radial-gradient(circle at 32% 32%, #ff5c8a, #9e1138);
+      border: 1.5px solid rgba(255,224,178,0.72);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: #ffe7b8;
+      box-shadow: 0 4px 12px rgba(158, 17, 56, 0.55);
+    }
+
+    /* 4-Tab Customize Drawer */
+    #custom-drawer {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: min(448px, 100vw);
+      z-index: 80;
+      display: flex; flex-direction: column;
+      border-left: 1px solid var(--glass-border);
+      background: rgba(11, 7, 25, 0.96);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      transform: translateX(100%);
+      transition: transform 0.34s cubic-bezier(.22, 1, .36, 1);
+      user-select: text;
+    }
+    #custom-drawer.open { transform: translateX(0); }
+    .drawer-tabs {
+      display: flex; gap: 6px; padding: 10px 12px;
+      overflow-x: auto; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .drawer-tabs::-webkit-scrollbar { display: none; }
+    .d-tab {
+      padding: 8px 12px; font-size: 11px; font-weight: 600;
+      border-radius: 999px; white-space: nowrap;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+      color: var(--text-muted); cursor: pointer; font-family: var(--font-sans);
+    }
+    .d-tab.active {
+      background: linear-gradient(135deg, rgba(255,190,102,0.3), rgba(255,107,168,0.3));
+      border-color: var(--gold); color: #fff;
+    }
+    .drawer-body {
+      flex: 1; overflow-y: auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .drawer-body::-webkit-scrollbar { width: 5px; }
+    .drawer-body::-webkit-scrollbar-thumb { background: rgba(255,190,102,0.3); border-radius: 99px; }
+    .drawer-footer {
+      padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(255,255,255,0.12);
+      display: flex; gap: 10px;
+      background: rgba(8, 5, 19, 0.9);
+    }
+
+    /* Form Controls */
+    .fld-label { display: block; font-size: 11px; font-weight: 600; color: var(--gold-light); margin-bottom: 4px; }
+    .fld-input, .fld-textarea, .fld-select {
+      width: 100%;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 13px;
+      font-family: var(--font-sans);
+      outline: none;
+    }
+    .fld-input:focus, .fld-textarea:focus, .fld-select:focus { border-color: var(--gold); }
+    .fld-select option { background: #140d2a; color: #fff; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .vibe-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .vibe-btn {
+      padding: 10px 6px; border-radius: 12px;
+      border: 1.5px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: #fff; font-size: 11px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .vibe-btn.active { border-color: var(--gold); background: rgba(255, 190, 102, 0.2); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 110;
+      background: rgba(5, 3, 14, 0.82);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      width: 100%; max-width: 460px; max-height: 90dvh;
+      overflow-y: auto; border-radius: 26px; padding: 22px; text-align: center;
+      position: relative;
+    }
+    .modal-close-x {
+      position: absolute; top: 14px; right: 14px;
+      width: 34px; height: 34px; border-radius: 999px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; font-size: 16px; cursor: pointer;
+    }
+
+    /* Download Video Modal Styles */
+    .dl-choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dl-choice {
+      padding: 12px 10px; border-radius: 14px;
+      border: 1.5px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: #fff; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: all 0.18s ease;
+    }
+    .dl-choice.active {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(255,190,102,0.22), rgba(255,107,168,0.22));
+    }
+    .dl-preview-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 12px;
+    }
+    #export-canvas-preview {
+      max-width: 100%;
+      max-height: 44dvh;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255,224,178,0.38);
+      background: #080417;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    }
+    #dl-result-video {
+      max-width: 100%;
+      max-height: 42dvh;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255,224,178,0.42);
+      background: #080417;
+      display: block;
+      margin: 8px auto 12px;
+    }
+    .prog-track {
+      width: 100%; height: 8px; border-radius: 99px;
+      background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 8px;
+    }
+    .prog-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--accent));
+      transition: width 0.16s linear;
+    }
+
+    /* Confetti pop */
+    .confetti-pop {
+      position: fixed; z-index: 150; pointer-events: none; font-size: 18px;
+      animation: popUp 1.1s ease-out forwards;
+    }
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.25); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Graceful Starry CSS Fallback -->
+  <div id="css-starfield"></div>
+
+  <!-- Fullscreen 3D Romantic Island Canvas -->
+  <canvas id="scene-canvas"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="glass"></div>
+
+  <!-- Partner Viewer Loading / Error Overlay -->
+  <div id="viewer-status-overlay" class="hidden">
+    <div class="glass" style="max-width:340px; width:100%; border-radius:26px; padding:28px 22px;">
+      <div id="vs-spinner" class="spinner"></div>
+      <h2 id="vs-title" class="font-serif" style="margin:0 0 8px; font-size:22px; color:var(--gold-light);">Opening your private tour...</h2>
+      <p id="vs-desc" style="margin:0; font-size:13px; line-height:1.55; color:var(--text-muted);">Lighting the lanterns under the midnight sky.</p>
+    </div>
+  </div>
+
+  <!-- Top HUD Bar -->
+  <header id="top-bar">
+    <div class="top-group">
+      <button id="btn-top-autotour" class="glass-pill top-btn" title="Auto-Tour Play/Pause">
+        <span>▶</span><span class="lbl-hide-sm">Auto-Tour</span>
+      </button>
+      <button id="btn-clean-reel" class="glass-pill top-btn top-sq" title="Clean Reel Mode (H)" aria-label="Clean Reel Mode">H</button>
+      <button id="btn-music" class="glass-pill top-btn top-sq" title="Toggle Background Music" aria-label="Toggle Music">♪</button>
+    </div>
+    <div class="top-group">
+      <!-- ALWAYS visible in BOTH Template Mode and Partner Viewer Mode -->
+      <button id="btn-top-download" class="cta-pill top-btn" title="Download Video">
+        <span>⬇</span><span>Download Video</span>
+      </button>
+      <!-- Hidden automatically in Partner Viewer Mode -->
+      <button id="btn-open-custom" class="glass-pill top-btn" title="Customize Template">
+        <span>✦</span><span class="lbl-hide-sm">Customize Template</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Restore button shown during Clean Reel Mode -->
+  <button id="reel-restore-btn" class="hidden" title="Exit Clean Reel Mode (H)" aria-label="Exit Clean Reel Mode">👁</button>
+
+  <!-- Active Tour Stop Card Stage -->
+  <main id="stop-overlay"></main>
+
+  <!-- Bottom Guided Tour Navigation Bar -->
+  <nav id="nav-bar" class="glass hidden" aria-label="Tour navigation">
+    <button id="btn-prev" class="glass-pill nav-arrow" aria-label="Previous stop">‹</button>
+    <div id="nav-dots" class="nav-dots"></div>
+    <button id="btn-next-pill" class="cta-pill">Next Surprise →</button>
+    <button id="btn-next" class="glass-pill nav-arrow" aria-label="Next stop">›</button>
+  </nav>
+
+  <!-- PASSCODE LOCK SCREEN -->
+  <section id="lock-screen">
+    <div class="lock-card glass" id="lock-card">
+      <span class="mini-badge">Private 2027 Tour</span>
+      <h1 id="lock-title" class="font-script" style="font-size:48px; margin:10px 0 0; line-height:1.12; color:var(--gold-light); text-shadow:0 0 24px rgba(255,107,168,0.52);">You &amp; Me</h1>
+      <p id="lock-subtitle" style="margin:2px 0 6px; font-size:12.5px; color:var(--text-muted);">Our 2027 Guided Memory Tour</p>
+      <div id="pin-dots" class="pin-dots">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+      <div id="lock-hint" style="font-size:11.5px; color:var(--gold-light); min-height:16px;">(Default: 3112)</div>
+      <div class="keypad">
+        <button class="key-btn" data-k="1">1</button>
+        <button class="key-btn" data-k="2">2</button>
+        <button class="key-btn" data-k="3">3</button>
+        <button class="key-btn" data-k="4">4</button>
+        <button class="key-btn" data-k="5">5</button>
+        <button class="key-btn" data-k="6">6</button>
+        <button class="key-btn" data-k="7">7</button>
+        <button class="key-btn" data-k="8">8</button>
+        <button class="key-btn" data-k="9">9</button>
+        <button class="key-btn" data-k="clr" style="font-size:12px;">CLR</button>
+        <button class="key-btn" data-k="0">0</button>
+        <button class="key-btn" data-k="del" style="font-size:15px;">⌫</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-TAB CUSTOMIZE TEMPLATE DRAWER -->
+  <aside id="custom-drawer" aria-label="Customize Template">
+    <div style="padding:14px 16px; border-bottom:1px solid rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:space-between;">
+      <div>
+        <div style="font-weight:700; font-size:15px; color:var(--gold-light);">Customize Template</div>
+        <div style="font-size:11px; color:var(--text-muted);">Auto-saved locally in your browser</div>
+      </div>
+      <button id="btn-close-custom-x" class="glass-pill" style="width:36px; height:36px; min-height:36px; padding:0;" aria-label="Close drawer">✕</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="d-tab active" data-dtab="basics">Basics</button>
+      <button class="d-tab" data-dtab="media">Photos &amp; Media</button>
+      <button class="d-tab" data-dtab="surprises">Surprises</button>
+      <button class="d-tab" data-dtab="share">Save &amp; Share</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+    <div class="drawer-footer">
+      <button id="btn-drawer-download" class="cta-pill" style="flex:1; height:44px; font-size:12.5px;">⬇ Download Video</button>
+      <button id="btn-drawer-save" class="glass-pill" style="flex:1; height:44px; font-size:12.5px; font-weight:600;">Save &amp; Close</button>
+    </div>
+  </aside>
+
+  <!-- LETTER / ENVELOPE MODAL -->
+  <div id="letter-modal" class="modal-backdrop hidden">
+    <div class="modal-box glass">
+      <button id="btn-close-letter-x" class="modal-close-x" aria-label="Close letter">✕</button>
+      <div class="wax-seal" style="margin:0 auto 12px;">❤</div>
+      <h3 id="letter-modal-title" class="font-serif" style="margin:0 0 12px; color:var(--gold-light); font-size:22px;"></h3>
+      <p id="letter-modal-body" style="font-size:14px; line-height:1.72; color:var(--text-main); white-space:pre-wrap; margin:0 0 20px; text-align:left;"></p>
+      <button id="btn-close-letter" class="cta-pill" style="height:40px; padding:0 28px; font-size:13px;">Close</button>
+    </div>
+  </div>
+
+  <!-- DIRECT ONE-CLICK "DOWNLOAD YOUR 2027 VIDEO" MODAL -->
+  <div id="download-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dl-modal-title">
+    <div class="modal-box glass">
+      <button id="btn-close-dl" class="modal-close-x" aria-label="Close download modal">✕</button>
+      <span class="mini-badge">Direct MP4 / WebM Render</span>
+      <h2 id="dl-modal-title" class="font-serif" style="margin:8px 0 4px; font-size:23px; color:var(--gold-light);">Download Your 2027 Video</h2>
+      <p style="margin:0 0 14px; font-size:12px; color:var(--text-muted);">Renders a 24-second cinematic video directly in your browser — no screen recording needed.</p>
+
+      <!-- Step 1: Configuration View -->
+      <div id="dl-config-view" style="display:flex; flex-direction:column; gap:12px; text-align:left;">
+        <div>
+          <label class="fld-label">Video Format</label>
+          <div class="dl-choice-grid">
+            <button class="dl-choice active" data-fmt="9:16">9:16 Vertical<br/><span style="font-size:10px; font-weight:400; opacity:0.8;">Reels / WhatsApp Status</span></button>
+            <button class="dl-choice" data-fmt="16:9">16:9 Landscape<br/><span style="font-size:10px; font-weight:400; opacity:0.8;">YouTube / Desktop</span></button>
+          </div>
+        </div>
+        <div>
+          <label class="fld-label">Resolution</label>
+          <div class="dl-choice-grid">
+            <button class="dl-choice active" data-res="720">720p HD (Fast)<br/><span style="font-size:10px; font-weight:400; opacity:0.8;">Best for phones</span></button>
+            <button class="dl-choice" data-res="1080">1080p Full HD<br/><span style="font-size:10px; font-weight:400; opacity:0.8;">Crisper export</span></button>
+          </div>
+        </div>
+        <label style="display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.14); padding:11px 14px; border-radius:14px; cursor:pointer; font-size:13px;">
+          <span>Include Music <span style="font-size:11px; color:var(--text-muted);">(song or ambient piano)</span></span>
+          <input id="dl-audio-toggle" type="checkbox" checked style="width:18px; height:18px; accent-color:var(--accent);" />
+        </label>
+        <button id="btn-start-render" class="cta-pill" style="width:100%; height:46px; font-size:14px; margin-top:4px;">Create &amp; Download Video</button>
+      </div>
+
+      <!-- Step 2: Live Rendering View -->
+      <div id="dl-render-view" class="hidden">
+        <div class="dl-preview-wrap">
+          <canvas id="export-canvas-preview"></canvas>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--gold-light); font-weight:600;">
+          <span id="dl-scene-label">Preparing scenes...</span>
+          <span id="dl-pct-label">0%</span>
+        </div>
+        <div class="prog-track"><div id="dl-prog-fill" class="prog-fill"></div></div>
+        <p style="font-size:11px; color:var(--text-muted); margin:8px 0 12px;">Keep this tab open for ~24 seconds while your video renders at 30 FPS.</p>
+        <button id="btn-cancel-render" class="glass-pill" style="height:40px; padding:0 24px; font-size:12.5px; color:#fda4af; border-color:rgba(253,164,175,0.35);">Cancel Render</button>
+      </div>
+
+      <!-- Step 3: Completed View -->
+      <div id="dl-done-view" class="hidden">
+        <div id="dl-file-badge" class="mini-badge" style="margin-bottom:6px;">MP4 • 720×1280 • 24s</div>
+        <video id="dl-result-video" controls playsinline></video>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button id="btn-dl-again" class="cta-pill" style="width:100%; height:44px; font-size:13px;">⬇ Download Again</button>
+          <button id="btn-dl-share" class="glass-pill hidden" style="width:100%; height:42px; font-size:13px; color:var(--gold-light);">Save to Photos / Share</button>
+          <button id="btn-dl-rerender" class="glass-pill" style="width:100%; height:40px; font-size:12px;">Re-render / Change Format</button>
+        </div>
+      </div>
+
+      <!-- Unsupported WebView fallback -->
+      <div id="dl-unsupported-view" class="hidden" style="padding:14px 4px;">
+        <div style="font-size:32px; margin-bottom:8px;">🌐</div>
+        <p style="font-size:13px; line-height:1.6; color:var(--text-main); margin:0 0 14px;">
+          This in-app browser doesn't support direct video rendering. Please tap the menu and choose <strong>Open in Chrome</strong> or <strong>Open in Safari</strong> to download your video directly!
+        </p>
+        <button id="btn-dl-unsup-close" class="cta-pill" style="height:40px; padding:0 24px;">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Audio Elements -->
+  <audio id="bg-audio-el" loop crossorigin="anonymous" class="hidden"></audio>
+  <audio id="voice-audio-el" crossorigin="anonymous" class="hidden"></audio>
+
+  <script>
+  // =========================================================================
+  // OWNER CLOUD CONFIGURATION (Optional — leave blank for local + video mode)
+  // Supabase SQL table to create if enabling live ?id= partner links:
+  //   create table public.memory_tours (
+  //     id text primary key,
+  //     payload jsonb not null,
+  //     created_at timestamptz default now()
+  //   );
+  //   alter table public.memory_tours enable row level security;
+  //   create policy "Public read tours" on public.memory_tours for select using (true);
+  //   create policy "Public insert tours" on public.memory_tours for insert with check (true);
+  //
+  // IMPORTANT: Never paste sb_secret_... or service_role keys into frontend HTML!
+  // Only use your sb_publishable_... key (or legacy anon key).
+  // =========================================================================
+  const APP_CONFIG = {
+    SUPABASE_URL: '',
+    SUPABASE_ANON_KEY: '',
+    TABLE_NAME: 'memory_tours'
+  };
+
+  (function () {
+    'use strict';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const SHARE_ID = (urlParams.get('id') || '').trim();
+    let isViewerMode = Boolean(SHARE_ID);
+
+    // =========================================================================
+    // 3 COLOR VIBE PRESETS
+    // =========================================================================
+    const VIBES = {
+      midnight: {
+        name: 'Midnight Pink',
+        top: '#070314', mid: '#1a0f3b', bot: '#3d1c58',
+        oceanHex: '#0c0722', oceanNum: 0x0c0722, islandNum: 0x1e1635,
+        accent: '#ff6ba8', accent2: '#ff9bc7', accentNum: 0xff6ba8,
+        gold: '#ffbe66', goldNum: 0xffbe66,
+        fwColors: ['#ff6ba8', '#ffbe66', '#ffe7b8', '#c4a1ff', '#7ae7ff']
+      },
+      lanterns: {
+        name: 'Golden Lanterns',
+        top: '#04121f', mid: '#0d2b3e', bot: '#3c2530',
+        oceanHex: '#071c2b', oceanNum: 0x071c2b, islandNum: 0x261a20,
+        accent: '#ff8a65', accent2: '#ffb88c', accentNum: 0xff8a65,
+        gold: '#ffd98a', goldNum: 0xffd98a,
+        fwColors: ['#ffd98a', '#ff8a65', '#fff0c4', '#ffab91', '#ffe082']
+      },
+      aurora: {
+        name: 'Aurora Glow',
+        top: '#080414', mid: '#0c2734', bot: '#291a45',
+        oceanHex: '#051520', oceanNum: 0x051520, islandNum: 0x14212e,
+        accent: '#4ef0c3', accent2: '#f48fb1', accentNum: 0x4ef0c3,
+        gold: '#e0e7ff', goldNum: 0xe0e7ff,
+        fwColors: ['#4ef0c3', '#f48fb1', '#e0e7ff', '#7ae7ff', '#ffd1f3']
+      }
+    };
+
+    // =========================================================================
+    // DEFAULT DATA ("You & Me")
+    // =========================================================================
+    function createDefaultData() {
+      return {
+        name1: 'You',
+        name2: 'Me',
+        subtitle: 'Our 2027 Guided Memory Tour',
+        specialDate: '2024-02-14',
+        passcode: '3112',
+        vibe: 'midnight',
+        photos: [
+          { front: 'Starry Beginnings', date: 'Memory 01', place: 'Under the Night Sky', note: 'Everything felt calm and bright from the very first conversation.', url: '', isSample: true, sampleIdx: 0 },
+          { front: 'Golden Hours', date: 'Memory 02', place: 'Favorite Evening', note: 'Every laugh with you became my favorite sound of the year.', url: '', isSample: true, sampleIdx: 1 },
+          { front: 'Moonlit Waves', date: 'Memory 03', place: 'By the Water', note: 'No rush, cool breeze, and a sky full of tiny promises.', url: '', isSample: true, sampleIdx: 2 },
+          { front: 'Warm Lights', date: 'Memory 04', place: 'Fairy-Light Walk', note: 'Collecting tiny glowing moments I want to keep forever.', url: '', isSample: true, sampleIdx: 3 },
+          { front: 'Late Night Talks', date: 'Memory 05', place: 'Just Us Two', note: 'Turning ordinary hours into memories that still make me smile.', url: '', isSample: true, sampleIdx: 4 },
+          { front: 'Ready for 2027', date: 'Memory 06', place: 'Our Next Chapter', note: 'Here is to softer mornings, bigger dreams, and staying close.', url: '', isSample: true, sampleIdx: 5 }
+        ],
+        videoUrl: '',
+        bgMusicUrl: '',
+        voiceNoteUrl: '',
+        quiz: [
+          { q: 'What is our favorite way to spend a quiet evening?', opts: ['Late-night talks & snacks', 'Long drive with music', 'Cozy movie marathon'], ans: 0 },
+          { q: 'Which memory still makes us smile the most?', opts: ['A spontaneous plan', 'An inside joke nobody gets', 'That unforgettable evening'], ans: 2 },
+          { q: 'What do we need even more of in 2027?', opts: ['New places & photos', 'Unplanned adventures', 'Calm weekends together'], ans: 1 }
+        ],
+        scratchPromise: 'One surprise evening plan, your favorite dessert, and zero excuses — anytime in 2027.',
+        envelopes: [
+          { title: 'Open at midnight', body: 'Happy New Year! Take a deep breath, look up at the stars, and know how grateful I am for every moment we shared in 2026.' },
+          { title: 'Open on a tough day', body: 'You never have to carry everything alone. Pause for a moment and remember how much light and warmth you bring into this world.' },
+          { title: 'Open when you miss me', body: 'No matter how busy the day gets, we are always just one message, call, or laugh away from feeling right back home.' },
+          { title: 'Open on our next trip', body: 'Pack light, queue up the best playlist, and leave room for detours — because our favorite memories are never strictly planned.' }
+        ],
+        finaleLetter: 'Thank you for every laugh, every quiet moment, and every little memory that made this year unforgettable.\n\nMay 2027 bring us softer mornings, bigger dreams, and countless reasons to smile together.\n\nAlways yours.'
+      };
+    }
+
+    let appData = createDefaultData();
+    let coupleTitle = () => `${(appData.name1 || 'You').trim()} & ${(appData.name2 || 'Me').trim()}`;
+
+    let sampleArtworks = [];
+    let currentStop = 0;
+    let photoIdx = 0;
+    let pinEntry = '';
+    let isUnlocked = false;
+    let isAutoTour = false;
+    let autoTourTimer = null;
+    let isCleanReel = false;
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let scratchRevealed = false;
+    let timerInterval = null;
+    let slideshowTimer = null;
+
+    // =========================================================================
+    // PROCEDURAL ROMANTIC STARRY POLAROID ARTWORKS (6)
+    // =========================================================================
+    function buildSampleArtworks() {
+      const palettes = [
+        ['#0c0728', '#33175f', '#ff80b5'],
+        ['#0b112c', '#2b2458', '#ffc470'],
+        ['#05192a', '#124058', '#78ebd9'],
+        ['#1c0929', '#4c1b5d', '#ff9bc7'],
+        ['#1c1128', '#42243e', '#ffb86c'],
+        ['#0b0520', '#271450', '#ffe599']
+      ];
+      sampleArtworks = palettes.map(([c1, c2, c3], i) => {
+        const c = document.createElement('canvas');
+        c.width = 600; c.height = 680;
+        const g = c.getContext('2d');
+        const bg = g.createLinearGradient(0, 0, 0, 680);
+        bg.addColorStop(0, c1); bg.addColorStop(0.66, c2); bg.addColorStop(1, '#090616');
+        g.fillStyle = bg; g.fillRect(0, 0, 600, 680);
+        for (let s = 0; s < 75; s++) {
+          g.fillStyle = `rgba(255,248,228,${0.25 + (s % 5) * 0.14})`;
+          g.beginPath(); g.arc((s * 97) % 600, (s * 61) % 440, 1 + (s % 3) * 0.75, 0, Math.PI * 2); g.fill();
+        }
+        const rg = g.createRadialGradient(300, 280, 16, 300, 280, 220);
+        rg.addColorStop(0, c3 + 'cc'); rg.addColorStop(0.45, c3 + '33'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = rg; g.fillRect(0, 0, 600, 560);
+        if (i === 0) {
+          g.strokeStyle = 'rgba(255,235,190,0.8)'; g.lineWidth = 3; g.beginPath();
+          for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.2) {
+            const hx = 300 + 16 * Math.pow(Math.sin(a), 3) * 7.5;
+            const hy = 275 - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * 7.5;
+            if (a === 0) g.moveTo(hx, hy); else g.lineTo(hx, hy);
+          }
+          g.stroke();
+        } else if (i === 1) {
+          [[160,250,28],[300,180,36],[435,270,24],[240,380,24],[375,410,28]].forEach(([x,y,s]) => {
+            g.fillStyle = '#ffe59c'; g.beginPath();
+            if (g.roundRect) g.roundRect(x - s*0.42, y - s*0.55, s*0.84, s*1.1, 8);
+            else g.rect(x - s*0.42, y - s*0.55, s*0.84, s*1.1);
+            g.fill();
+          });
+        } else if (i === 2) {
+          g.fillStyle = '#fff6d6'; g.beginPath(); g.arc(300, 220, 58, 0, Math.PI * 2); g.fill();
+          g.fillStyle = '#071b2d'; g.fillRect(0, 440, 600, 240);
+          for (let w = 0; w < 9; w++) {
+            g.fillStyle = `rgba(255,244,210,${0.48 - w * 0.045})`;
+            g.fillRect(300 - (110 - w * 9), 462 + w * 20, (110 - w * 9) * 2, 4);
+          }
+        } else if (i === 3) {
+          g.strokeStyle = 'rgba(255,220,170,0.5)'; g.lineWidth = 2.5;
+          for (let r = 0; r < 3; r++) {
+            g.beginPath(); g.moveTo(0, 140 + r * 92); g.quadraticCurveTo(300, 265 + r * 92, 600, 130 + r * 92); g.stroke();
+            for (let b = 1; b < 8; b++) {
+              const bx = b * 75, by = 140 + r * 92 + Math.sin((b / 8) * Math.PI) * 62;
+              g.fillStyle = '#ffe6a6'; g.beginPath(); g.arc(bx, by, 7, 0, Math.PI * 2); g.fill();
+            }
+          }
+        } else if (i === 4) {
+          g.fillStyle = '#110b1c';
+          g.beginPath(); g.arc(262, 428, 28, 0, Math.PI * 2); g.arc(338, 434, 25, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(262, 515, 36, 0, Math.PI * 2); g.arc(338, 518, 34, 0, Math.PI * 2); g.fill();
+        } else {
+          for (let b = 0; b < 28; b++) {
+            const ang = (b / 28) * Math.PI * 2, len = 70 + (b % 3) * 40;
+            g.strokeStyle = b % 2 === 0 ? '#ffd884' : '#ff8ec6'; g.lineWidth = 3.5;
+            g.beginPath(); g.moveTo(300, 265); g.lineTo(300 + Math.cos(ang) * len, 265 + Math.sin(ang) * len); g.stroke();
+          }
+        }
+        return c.toDataURL('image/jpeg', 0.85);
+      });
+    }
+
+    function getPhotoSrc(p, i) {
+      if (p && !p.isSample && p.url) return p.url;
+      return sampleArtworks[((p && p.sampleIdx) ?? i) % sampleArtworks.length] || '';
+    }
+
+    // Client-side image compression (max 1080px JPEG @ 0.82)
+    function compressImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height, max = 1080;
+            if (w > max || h > max) {
+              if (w > h) { h = Math.round((h * max) / w); w = max; }
+              else { w = Math.round((w * max) / h); h = max; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.82));
+          };
+          img.onerror = () => reject(new Error('Invalid image'));
+          img.src = ev.target.result;
+        };
+        reader.onerror = () => reject(new Error('Read error'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Safe IndexedDB Persistence
+    const IDB_NAME = 'YouAndMe2027TourV2';
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains('store')) req.result.createObjectStore('store');
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (e) { reject(e); }
+      });
+    }
+    async function saveLocalDraft() {
+      if (isViewerMode) return;
+      try {
+        const db = await openIDB();
+        db.transaction('store', 'readwrite').objectStore('store').put(appData, 'draft');
+      } catch (e) { /* graceful fallback */ }
+    }
+    async function loadLocalDraft() {
+      try {
+        const db = await openIDB();
+        return await new Promise((res) => {
+          const rq = db.transaction('store', 'readonly').objectStore('store').get('draft');
+          rq.onsuccess = () => res(rq.result || null);
+          rq.onerror = () => res(null);
+        });
+      } catch (e) { return null; }
+    }
+
+    // Supabase REST Helpers
+    async function fetchTourFromSupabase(id) {
+      const base = APP_CONFIG.SUPABASE_URL.replace(/\/$/, '');
+      const url = `${base}/rest/v1/${APP_CONFIG.TABLE_NAME}?id=eq.${encodeURIComponent(id)}&select=payload`;
+      const res = await fetch(url, {
+        headers: {
+          'apikey': APP_CONFIG.SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${APP_CONFIG.SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      if (!rows || !rows.length || !rows[0].payload) return null;
+      return rows[0].payload;
+    }
+
+    function generateShortId() {
+      const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      let out = '';
+      for (let i = 0; i < 8; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    async function copyTextSafe(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) { /* fallback */ }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;left:-9999px;top:0;';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        const ok = document.execCommand('copy'); ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    }
+
+    // Toast & Confetti
+    function showToast(msg, ms = 2600) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), ms);
+    }
+
+    function spawnConfettiPop(x, y, count = 10) {
+      const icons = ['✨', '💖', '⭐', '🌸'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-pop';
+        el.textContent = icons[i % icons.length];
+        el.style.left = x + 'px'; el.style.top = y + 'px';
+        el.style.setProperty('--dx', `${(Math.random() - 0.5) * 150}px`);
+        el.style.setProperty('--dy', `${-60 - Math.random() * 100}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1150);
+      }
+    }
+
+    // =========================================================================
+    // LIVE BACKGROUND AUDIO ENGINE (Ambient Chord Progression + Custom Song + Ducking)
+    // =========================================================================
+    let audioCtx = null, isMuted = false, musicBoxTimer = null, chordIdx = 0, bgGainFactor = 1.0;
+    const bgAudioEl = document.getElementById('bg-audio-el');
+    const voiceAudioEl = document.getElementById('voice-audio-el');
+    // Cmaj7 - Am7 - Fmaj7 - G6
+    const CHORDS = [
+      [261.63, 329.63, 392.00, 493.88],
+      [220.00, 261.63, 329.63, 392.00],
+      [174.61, 220.00, 261.63, 329.63],
+      [196.00, 246.94, 293.66, 329.63]
+    ];
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+    function playChime(freq, dur = 1.9, vol = 0.075) {
+      if (!audioCtx || isMuted) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, vol * bgGainFactor), now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur + 0.05);
+    }
+    function startBgMusic() {
+      stopBgMusic();
+      if (isMuted) return;
+      ensureAudioCtx();
+      if (appData.bgMusicUrl) {
+        if (bgAudioEl.src !== appData.bgMusicUrl) bgAudioEl.src = appData.bgMusicUrl;
+        bgAudioEl.volume = 0.52 * bgGainFactor;
+        bgAudioEl.play().catch(() => {});
+      } else {
+        const tick = () => {
+          const notes = CHORDS[chordIdx % CHORDS.length];
+          notes.forEach((n, i) => setTimeout(() => playChime(n, 2.3, i === 0 ? 0.065 : 0.036), i * 190));
+          chordIdx++;
+        };
+        tick();
+        musicBoxTimer = setInterval(tick, 2800);
+      }
+    }
+    function stopBgMusic() {
+      if (musicBoxTimer) { clearInterval(musicBoxTimer); musicBoxTimer = null; }
+      try { bgAudioEl.pause(); } catch (e) {}
+    }
+    function setMusicDuck(duck) {
+      bgGainFactor = duck ? 0.16 : 1.0;
+      try { bgAudioEl.volume = 0.52 * bgGainFactor; } catch (e) {}
+    }
+    voiceAudioEl.addEventListener('play', () => setMusicDuck(true));
+    voiceAudioEl.addEventListener('pause', () => setMusicDuck(false));
+    voiceAudioEl.addEventListener('ended', () => setMusicDuck(false));
+
+    document.getElementById('btn-music').addEventListener('click', () => {
+      isMuted = !isMuted;
+      document.getElementById('btn-music').textContent = isMuted ? '🔇' : '♪';
+      if (isMuted) stopBgMusic(); else startBgMusic();
+    });
+
+    // =========================================================================
+    // THREE.JS r128 3D ROMANTIC MIDNIGHT ISLAND
+    // =========================================================================
+    let renderer, scene, camera, skyMat, oceanMat, islandMat, shoreMat, heartMat, wishArchMat, welcomeArchMat, archTitleMat;
+    let lanternMats = [], activeLanterns = [], fireworks = [];
+    let avatar1, avatar2, heartGroup, moonGroup;
+    let camGoal, lookCurrent, lookGoal, avGoal;
+    let threeReady = false;
+    let parallaxX = 0, parallaxY = 0;
+
+    function makeTitleSignTexture(text) {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+      const g = c.getContext('2d');
+      g.fillStyle = 'rgba(18,10,36,0.88)';
+      if (g.roundRect) { g.beginPath(); g.roundRect(12, 16, 488, 96, 28); g.fill(); }
+      else g.fillRect(12, 16, 488, 96);
+      g.strokeStyle = '#ffbe66'; g.lineWidth = 4; g.stroke();
+      g.fillStyle = '#fff6e0'; g.font = '600 44px "Playfair Display", Georgia, serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText((text || 'You & Me').slice(0, 22), 256, 66);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeGlowSprite(hexColor, scale = 4) {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const g = c.getContext('2d');
+      const rg = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+      rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.32, hexColor); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.fillRect(0, 0, 64, 64);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      sp.scale.set(scale, scale, 1);
+      return sp;
+    }
+
+    function makeSkyTexture(v) {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 512;
+      const g = c.getContext('2d');
+      const gr = g.createLinearGradient(0, 0, 0, 512);
+      gr.addColorStop(0, v.top); gr.addColorStop(0.52, v.mid); gr.addColorStop(0.84, v.bot); gr.addColorStop(1, v.top);
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 512);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function initThree() {
+      if (typeof THREE === 'undefined') return;
+      try {
+        const canvas = document.getElementById('scene-canvas');
+        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 220);
+        camera.position.set(0, 7.5, 21);
+
+        camGoal = new THREE.Vector3(0, 3.2, 13.5);
+        lookCurrent = new THREE.Vector3(0, 1.8, 3.5);
+        lookGoal = new THREE.Vector3(0, 1.8, 3.5);
+        avGoal = new THREE.Vector3(0, 0.48, 5.2);
+
+        scene.add(new THREE.AmbientLight(0xd2c2ff, 0.78));
+        const moonLight = new THREE.DirectionalLight(0xffe7c2, 0.65);
+        moonLight.position.set(16, 26, -24);
+        scene.add(moonLight);
+        const warmPt = new THREE.PointLight(0xffbe66, 1.35, 42);
+        warmPt.position.set(0, 4.5, 2);
+        scene.add(warmPt);
+
+        skyMat = new THREE.MeshBasicMaterial({ map: makeSkyTexture(VIBES.midnight), side: THREE.BackSide });
+        scene.add(new THREE.Mesh(new THREE.SphereGeometry(110, 22, 16), skyMat));
+
+        oceanMat = new THREE.MeshStandardMaterial({ color: VIBES.midnight.oceanNum, roughness: 0.25, metalness: 0.72 });
+        const ocean = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), oceanMat);
+        ocean.rotation.x = -Math.PI / 2; ocean.position.y = -0.35; scene.add(ocean);
+
+        // Starfield particles
+        const starGeo = new THREE.BufferGeometry();
+        const starPos = new Float32Array(700 * 3);
+        for (let i = 0; i < 700; i++) {
+          const r = 44 + Math.random() * 52, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1) * 0.65;
+          starPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+          starPos[i * 3 + 1] = 4 + Math.abs(r * Math.cos(ph));
+          starPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xfff4d6, size: 0.55, transparent: true, opacity: 0.9 })));
+
+        // Glowing Moon
+        moonGroup = new THREE.Group();
+        moonGroup.position.set(16, 18, -36);
+        moonGroup.add(new THREE.Mesh(new THREE.SphereGeometry(2.7, 22, 22), new THREE.MeshBasicMaterial({ color: 0xfff6d8 })));
+        moonGroup.add(makeGlowSprite('#ffdca0', 14));
+        scene.add(moonGroup);
+
+        // Sculpted Island & shoreline glow
+        islandMat = new THREE.MeshStandardMaterial({ color: VIBES.midnight.islandNum, roughness: 0.88 });
+        const island = new THREE.Mesh(new THREE.CylinderGeometry(13.5, 16, 1.4, 34), islandMat);
+        island.position.y = -0.3; scene.add(island);
+        shoreMat = new THREE.MeshBasicMaterial({ color: VIBES.midnight.accentNum, transparent: true, opacity: 0.42 });
+        const shore = new THREE.Mesh(new THREE.TorusGeometry(13.6, 0.08, 10, 64), shoreMat);
+        shore.rotation.x = Math.PI / 2; shore.position.y = 0.06; scene.add(shore);
+
+        // Wooden Dock & Welcome Arch
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0x4c2f27, roughness: 0.82 });
+        for (let i = 0; i < 10; i++) {
+          const plank = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 0.56), woodMat);
+          plank.position.set(0, 0.48, 11.2 - i * 0.72); scene.add(plank);
+        }
+        welcomeArchMat = new THREE.MeshBasicMaterial({ color: VIBES.midnight.accentNum });
+        const wArch = new THREE.Group();
+        const wTorus = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.09, 10, 36, Math.PI), welcomeArchMat); wTorus.position.y = 2.0;
+        const wp1 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.0, 10), woodMat); wp1.position.set(-2.4, 1.0, 0);
+        const wp2 = wp1.clone(); wp2.position.x = 2.4;
+        archTitleMat = new THREE.MeshBasicMaterial({ map: makeTitleSignTexture(coupleTitle()), transparent: true });
+        const signMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), archTitleMat);
+        signMesh.position.set(0, 4.1, 0.08);
+        wArch.add(wTorus, wp1, wp2, signMesh); wArch.position.set(0, 0.4, 5.2);
+        scene.add(wArch);
+
+        // Warm Path Lanterns
+        for (let i = 0; i < 8; i++) {
+          const lm = new THREE.MeshBasicMaterial({ color: VIBES.midnight.goldNum });
+          lanternMats.push(lm);
+          const box = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.42, 0.28), lm);
+          box.position.set(i % 2 === 0 ? -2.0 : 2.0, 0.72, 10.6 - Math.floor(i / 2) * 1.9);
+          scene.add(box);
+          const gs = makeGlowSprite('#ffbe66', 1.8); gs.position.copy(box.position); scene.add(gs);
+        }
+
+        // Parametric Glowing Heart Ring
+        heartGroup = new THREE.Group(); heartGroup.position.set(-6.5, 2.6, 1.5);
+        heartMat = new THREE.MeshBasicMaterial({ color: VIBES.midnight.accentNum });
+        for (let i = 0; i < 24; i++) {
+          const t = (i / 24) * Math.PI * 2;
+          const sp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), heartMat);
+          sp.position.set(
+            Math.pow(Math.sin(t), 3) * 2.0,
+            (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.12, 0
+          );
+          heartGroup.add(sp);
+        }
+        heartGroup.add(makeGlowSprite('#ff6ba8', 5.0));
+        scene.add(heartGroup);
+
+        // Outdoor Cinema Frame
+        const cin = new THREE.Group(); cin.position.set(-6.2, 0.4, -5.2); cin.rotation.y = 0.6;
+        const cFrame = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.7, 0.2), new THREE.MeshStandardMaterial({ color: 0x1a1026 })); cFrame.position.y = 2.1;
+        const cScreen = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 2.2), new THREE.MeshBasicMaterial({ color: 0xffd7b0, transparent: true, opacity: 0.42 })); cScreen.position.set(0, 2.1, 0.12);
+        cin.add(cFrame, cScreen); scene.add(cin);
+
+        // Glowing 2027 Arch
+        wishArchMat = new THREE.MeshBasicMaterial({ color: VIBES.midnight.goldNum });
+        const arch27 = new THREE.Group();
+        const t27 = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.11, 10, 40, Math.PI), wishArchMat); t27.position.y = 2.2;
+        const sign27 = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.7), new THREE.MeshBasicMaterial({ map: makeTitleSignTexture('2027'), transparent: true }));
+        sign27.position.set(0, 5.2, 0.08);
+        arch27.add(t27, sign27); arch27.position.set(0, 0.4, -1.0);
+        scene.add(arch27);
+
+        // Cute Chibi Couple Figures
+        function makeAvatar(bodyCol, hairCol) {
+          const g = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.68, 16), new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.45 }));
+          body.position.y = 0.34;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 18), new THREE.MeshStandardMaterial({ color: 0xffe5d0, roughness: 0.4 }));
+          head.position.y = 0.88;
+          const hair = new THREE.Mesh(new THREE.SphereGeometry(0.33, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), new THREE.MeshStandardMaterial({ color: hairCol, roughness: 0.5 }));
+          hair.position.y = 0.94;
+          g.add(body, head, hair); return g;
+        }
+        avatar1 = makeAvatar(0xff8fab, 0x3b235a);
+        avatar2 = makeAvatar(0x7ae7ff, 0x1e2c52);
+        avatar1.position.set(-0.45, 0.48, 5.2);
+        avatar2.position.set(0.45, 0.48, 5.2);
+        scene.add(avatar1, avatar2);
+
+        threeReady = true;
+      } catch (e) { threeReady = false; }
+    }
+
+    function applyVibe(vKey) {
+      const v = VIBES[vKey] || VIBES.midnight;
+      appData.vibe = vKey in VIBES ? vKey : 'midnight';
+      const r = document.documentElement.style;
+      r.setProperty('--bg-top', v.top);
+      r.setProperty('--bg-mid', v.mid);
+      r.setProperty('--bg-bot', v.bot);
+      r.setProperty('--accent', v.accent);
+      r.setProperty('--accent-2', v.accent2);
+      r.setProperty('--gold', v.gold);
+      if (threeReady) {
+        skyMat.map = makeSkyTexture(v); skyMat.needsUpdate = true;
+        oceanMat.color.setHex(v.oceanNum);
+        islandMat.color.setHex(v.islandNum);
+        shoreMat.color.setHex(v.accentNum);
+        heartMat.color.setHex(v.accentNum);
+        welcomeArchMat.color.setHex(v.accentNum);
+        wishArchMat.color.setHex(v.goldNum);
+        lanternMats.forEach(m => m.color.setHex(v.goldNum));
+      }
+    }
+
+    function spawnSkyLantern() {
+      if (!threeReady) return;
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.5, 0.36), new THREE.MeshBasicMaterial({ color: 0xffe394 })));
+      g.add(makeGlowSprite('#ffbe66', 2.4));
+      g.position.set((Math.random() - 0.5) * 4, 1.4, -1 + (Math.random() - 0.5) * 2);
+      g.userData = { speed: 1.5 + Math.random() * 1.1, sway: Math.random() * 10 };
+      scene.add(g); activeLanterns.push(g);
+    }
+
+    function launchFirework(x = (Math.random() - 0.5) * 22, y = 7 + Math.random() * 7, z = -12 - Math.random() * 12) {
+      if (!threeReady) return;
+      const count = 40;
+      const pos = new Float32Array(count * 3);
+      const vels = [];
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+        const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1), sp = 2.6 + Math.random() * 3.4;
+        vels.push(new THREE.Vector3(sp * Math.sin(ph) * Math.cos(th), sp * Math.cos(ph), sp * Math.sin(ph) * Math.sin(th)));
+      }
+      const cols = [0xff6ba8, 0xffd175, 0x7ae7ff, 0xc4a1ff];
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: cols[Math.floor(Math.random() * cols.length)], size: 0.42, transparent: true, opacity: 1 }));
+      scene.add(pts); fireworks.push({ pts, vels, life: 0, maxLife: 1.9 });
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      parallaxX = ((e.clientX / window.innerWidth) - 0.5) * 0.85;
+      parallaxY = ((e.clientY / window.innerHeight) - 0.5) * 0.4;
+    }, { passive: true });
+
+    // =========================================================================
+    // 9 INTERACTIVE GUIDED TOUR STOPS
+    // =========================================================================
+    const STOPS = [
+      { id: 'dock', label: 'Time Together', cam: [0, 3.2, 13.5], look: [0, 1.8, 3.5], av: [0, 5.2], dur: 6000 },
+      { id: 'timer', label: 'Flip Polaroids', cam: [-2.8, 3.6, 6.2], look: [-6.5, 2.5, 1.5], av: [-4.4, 2.2], dur: 6000 },
+      { id: 'polaroids', label: 'Private Cinema', cam: [-3.5, 3.8, 5.6], look: [-6.5, 2.2, 0.2], av: [-4.8, 0.4], dur: 7500 },
+      { id: 'cinema', label: 'Voice Note Orb', cam: [-2.6, 3.2, -0.5], look: [-6.2, 2.2, -5.2], av: [-4.2, -3.5], dur: 7000 },
+      { id: 'voice', label: 'Memory Quiz', cam: [0, 3.3, -2.2], look: [0, 2.2, -7.8], av: [0, -5.8], dur: 6500 },
+      { id: 'quiz', label: '2027 Promise', cam: [2.8, 3.8, 0.2], look: [6.4, 1.2, -4.6], av: [6.0, -4.2], dur: 7000 },
+      { id: 'scratch', label: 'Open When...', cam: [3.0, 3.2, 6.8], look: [6.8, 1.8, 1.8], av: [5.0, 2.8], dur: 6500 },
+      { id: 'envelopes', label: '2027 Finale', cam: [0, 3.4, 10.6], look: [0, 1.8, 0], av: [0, 8.2], dur: 6500 },
+      { id: 'finale', label: 'Replay Tour', cam: [0, 12.2, 22.0], look: [0, 1.2, -1.5], av: [0, 2.0], dur: 9000 }
+    ];
+
+    function calcElapsed(dateStr) {
+      const start = new Date((dateStr || '2024-02-14') + 'T00:00:00');
+      const diff = Math.max(0, Date.now() - (isNaN(start.getTime()) ? Date.now() : start.getTime()));
+      const totalDays = Math.floor(diff / 86400000);
+      return {
+        yrs: Math.floor(totalDays / 365),
+        days: totalDays % 365,
+        hrs: Math.floor((diff % 86400000) / 3600000),
+        mins: Math.floor((diff % 3600000) / 60000),
+        secs: Math.floor((diff % 60000) / 1000)
+      };
+    }
+
+    function updateNavUI() {
+      const dots = document.getElementById('nav-dots');
+      dots.innerHTML = '';
+      STOPS.forEach((_, idx) => {
+        const b = document.createElement('button');
+        b.className = 'nav-dot' + (idx === currentStop ? ' active' : '');
+        b.setAttribute('aria-label', `Stop ${idx + 1}`);
+        b.onclick = () => goToStop(idx);
+        dots.appendChild(b);
+      });
+      document.getElementById('btn-next-pill').textContent =
+        currentStop < STOPS.length - 1 ? `Next Surprise →` : '↺ Replay Tour';
+    }
+
+    function goToStop(idx) {
+      currentStop = (idx + STOPS.length) % STOPS.length;
+      const st = STOPS[currentStop];
+      if (threeReady) {
+        camGoal.set(...st.cam);
+        lookGoal.set(...st.look);
+        avGoal.set(st.av[0], 0.48, st.av[1]);
+      }
+      updateNavUI();
+      renderStopCard(currentStop);
+      if (currentStop === 8) {
+        launchFirework(-8, 10, -14);
+        launchFirework(8, 11, -16);
+      }
+      if (isAutoTour) scheduleAutoTour();
+    }
+
+    function renderStopCard(idx) {
+      clearInterval(timerInterval);
+      clearInterval(slideshowTimer);
+      const overlay = document.getElementById('stop-overlay');
+      overlay.innerHTML = '';
+
+      if (idx === 0) {
+        overlay.innerHTML = `
+          <div class="stop-card glass align-bottom" style="text-align:center;">
+            <span class="mini-badge">Stop 1 of 9 • Welcome Dock</span>
+            <h2 class="font-script" style="font-size:46px; margin:8px 0 0; line-height:1.12; color:var(--gold-light); text-shadow:0 0 22px rgba(255,107,168,0.48);">${coupleTitle()}</h2>
+            <p style="font-size:13px; color:var(--text-muted); margin:4px 0 0;">${appData.subtitle}</p>
+          </div>`;
+      }
+
+      else if (idx === 1) {
+        overlay.innerHTML = `
+          <div class="stop-card glass" style="text-align:center;">
+            <span class="mini-badge">Stop 2 of 9 • Time Together</span>
+            <div style="font-size:28px; margin:10px 0 4px;">💖</div>
+            <h3 class="font-serif" style="margin:0 0 4px; font-size:22px; color:var(--gold-light);">Every Second Counts</h3>
+            <p style="font-size:11.5px; color:var(--text-muted); margin:0;">Since ${appData.specialDate}</p>
+            <div class="timer-grid">
+              <div class="timer-cell"><div class="timer-num" id="tm-y">00</div><div class="timer-lbl">Yrs</div></div>
+              <div class="timer-cell"><div class="timer-num" id="tm-d">00</div><div class="timer-lbl">Days</div></div>
+              <div class="timer-cell"><div class="timer-num" id="tm-h">00</div><div class="timer-lbl">Hrs</div></div>
+              <div class="timer-cell"><div class="timer-num" id="tm-m">00</div><div class="timer-lbl">Mins</div></div>
+              <div class="timer-cell"><div class="timer-num" id="tm-s">00</div><div class="timer-lbl">Secs</div></div>
+            </div>
+          </div>`;
+        const tick = () => {
+          const t = calcElapsed(appData.specialDate);
+          const s = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = String(v).padStart(2, '0'); };
+          s('tm-y', t.yrs); s('tm-d', t.days); s('tm-h', t.hrs); s('tm-m', t.mins); s('tm-s', t.secs);
+        };
+        tick(); timerInterval = setInterval(tick, 1000);
+      }
+
+      else if (idx === 2) {
+        const photos = appData.photos.length ? appData.photos : createDefaultData().photos;
+        photoIdx = photoIdx % photos.length;
+        const p = photos[photoIdx];
+        overlay.innerHTML = `
+          <div class="stop-card glass" style="text-align:center;">
+            <span class="mini-badge">Tap Polaroid to Flip • ${photoIdx + 1}/${photos.length}</span>
+            <div class="polaroid-stage" id="pol-stage">
+              <div class="polaroid-inner" id="pol-inner">
+                <div class="polaroid-face polaroid-front">
+                  <img src="${getPhotoSrc(p, photoIdx)}" alt="Memory photo" />
+                  <div style="padding-top:9px; font-weight:700; font-size:14px; font-family:var(--font-serif);">${p.front || p.date || 'Our Memory'}</div>
+                  <div style="font-size:10.5px; color:#7a5e4a;">Tap to flip &amp; read note ↻</div>
+                </div>
+                <div class="polaroid-face polaroid-back">
+                  <div style="font-size:20px;">💌</div>
+                  <div class="font-serif" style="font-size:18px; color:var(--gold-light);">${p.date || ''}${p.place ? ' • ' + p.place : ''}</div>
+                  <p style="font-size:14px; line-height:1.55; margin:0; color:#fff8f0;">${p.note || 'A moment worth keeping forever.'}</p>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:center; gap:10px;">
+              <button id="pol-prev" class="glass-pill" style="height:38px; min-height:38px; padding:0 16px; font-size:12px;">← Prev</button>
+              <button id="pol-next" class="cta-pill" style="height:38px; min-height:38px; padding:0 16px; font-size:12px;">Next →</button>
+            </div>
+          </div>`;
+        document.getElementById('pol-stage').onclick = () => document.getElementById('pol-inner').classList.toggle('flipped');
+        document.getElementById('pol-prev').onclick = () => { photoIdx = (photoIdx - 1 + photos.length) % photos.length; renderStopCard(2); };
+        document.getElementById('pol-next').onclick = () => { photoIdx = (photoIdx + 1) % photos.length; renderStopCard(2); };
+      }
+
+      else if (idx === 3) {
+        const hasVid = Boolean(appData.videoUrl);
+        overlay.innerHTML = `
+          <div class="stop-card glass wide" style="text-align:center;">
+            <span class="mini-badge">Stop 4 of 9 • Private Cinema</span>
+            <h3 class="font-serif" style="margin:8px 0 10px; font-size:20px; color:var(--gold-light);">Under the Starlight Screen</h3>
+            <div class="cinema-frame">
+              ${hasVid
+                ? `<video id="cin-video" src="${appData.videoUrl}" playsinline loop controls></video>
+                   <div id="cin-tap" class="cinema-play-overlay">
+                     <div style="width:54px; height:54px; border-radius:999px; background:rgba(255,255,255,0.92); color:#1c0b22; display:flex; align-items:center; justify-content:center; font-size:20px;">▶</div>
+                     <span style="font-size:11.5px; margin-top:8px; color:#fff;">Tap to play with sound</span>
+                   </div>`
+                : `<img id="kb-img" class="ken-burns" src="${getPhotoSrc(appData.photos[0] || createDefaultData().photos[0], 0)}" alt="Animated reel banner" />`
+              }
+            </div>
+          </div>`;
+        if (hasVid) {
+          const v = document.getElementById('cin-video');
+          const tap = document.getElementById('cin-tap');
+          tap.onclick = () => { v.muted = false; v.play().catch(() => {}); tap.classList.add('hidden'); };
+        } else {
+          let sIdx = 0;
+          slideshowTimer = setInterval(() => {
+            const img = document.getElementById('kb-img');
+            if (!img) return clearInterval(slideshowTimer);
+            sIdx = (sIdx + 1) % appData.photos.length;
+            img.src = getPhotoSrc(appData.photos[sIdx], sIdx);
+          }, 3400);
+        }
+      }
+
+      else if (idx === 4) {
+        const hasVoice = Boolean(appData.voiceNoteUrl);
+        overlay.innerHTML = `
+          <div class="stop-card glass" style="text-align:center;">
+            <span class="mini-badge">Stop 5 of 9 • Voice Note Orb</span>
+            <h3 class="font-serif" style="margin:8px 0 4px; font-size:21px; color:var(--gold-light);">A Message For You</h3>
+            <div class="voice-orb-wrap" id="voice-wrap">
+              <div class="voice-ring"></div><div class="voice-ring"></div>
+              <button class="voice-btn" id="btn-play-voice">${hasVoice ? '▶' : '♪'}</button>
+            </div>
+            <div class="wave-bars" id="wave-bars">
+              <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+            </div>
+            <div id="voice-status" style="font-size:12px; color:var(--text-muted);">
+              ${hasVoice ? 'Tap the orb to listen (background music softens automatically)' : 'Upload or record a live voice note in Customize → Photos & Media'}
+            </div>
+          </div>`;
+        document.getElementById('btn-play-voice').onclick = () => {
+          if (!hasVoice) { playChime(523.25, 1.4, 0.1); showToast('Gentle chime played ♪'); return; }
+          if (voiceAudioEl.src !== appData.voiceNoteUrl) voiceAudioEl.src = appData.voiceNoteUrl;
+          const wrap = document.getElementById('voice-wrap');
+          const bars = document.getElementById('wave-bars');
+          const btn = document.getElementById('btn-play-voice');
+          if (voiceAudioEl.paused) {
+            voiceAudioEl.play().catch(() => {});
+            wrap.classList.add('voice-playing'); bars.parentElement.classList.add('voice-playing'); btn.textContent = '❚❚';
+            document.getElementById('voice-status').textContent = 'Playing voice note...';
+          } else {
+            voiceAudioEl.pause();
+            wrap.classList.remove('voice-playing'); bars.parentElement.classList.remove('voice-playing'); btn.textContent = '▶';
+            document.getElementById('voice-status').textContent = 'Paused';
+          }
+        };
+      }
+
+      else if (idx === 5) {
+        if (quizIdx >= appData.quiz.length) {
+          overlay.innerHTML = `
+            <div class="stop-card glass" style="text-align:center;">
+              <span class="mini-badge">Quiz Complete!</span>
+              <div style="font-size:40px; margin:10px 0 4px;">🏆</div>
+              <h3 class="font-serif" style="margin:0; font-size:26px; color:var(--gold-light);">${quizScore} / ${appData.quiz.length}</h3>
+              <p style="font-size:13px; color:var(--text-muted); margin:8px 0 14px;">Every memory with you is already a win.</p>
+              <button id="btn-retry-quiz" class="cta-pill" style="height:40px; padding:0 22px; font-size:12.5px;">Play Again</button>
+            </div>`;
+          document.getElementById('btn-retry-quiz').onclick = () => { quizIdx = 0; quizScore = 0; renderStopCard(5); };
+          return;
+        }
+        const q = appData.quiz[quizIdx];
+        overlay.innerHTML = `
+          <div class="stop-card glass">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span class="mini-badge">Memory Quiz</span>
+              <span style="font-size:11px; color:var(--gold-light); font-weight:700;">Q${quizIdx + 1}/${appData.quiz.length}</span>
+            </div>
+            <h3 class="font-serif" style="margin:0 0 12px; font-size:19px; line-height:1.35;">${q.q}</h3>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${q.opts.map((o, oi) => `<button class="quiz-opt" data-oi="${oi}">${o}</button>`).join('')}
+            </div>
+          </div>`;
+        quizAnswered = false;
+        overlay.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.onclick = (e) => {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const picked = parseInt(btn.dataset.oi, 10);
+            if (picked === q.ans) {
+              btn.classList.add('correct'); quizScore++;
+              spawnConfettiPop(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, 12);
+              playChime(659.25, 0.9, 0.12);
+            } else {
+              btn.classList.add('wrong');
+              showToast('Almost! I know you knew it 😉', 1600);
+              const right = overlay.querySelector(`.quiz-opt[data-oi="${q.ans}"]`);
+              if (right) right.classList.add('correct');
+            }
+            setTimeout(() => { quizIdx++; renderStopCard(5); }, 1100);
+          };
+        });
+      }
+
+      else if (idx === 6) {
+        overlay.innerHTML = `
+          <div class="stop-card glass" style="text-align:center;">
+            <span class="mini-badge">Stop 7 of 9 • 2027 Promise</span>
+            <h3 class="font-serif" style="margin:8px 0 10px; font-size:21px; color:var(--gold-light);">Scratch-Off Promise</h3>
+            <div class="scratch-box">
+              <div style="font-size:14.5px; font-weight:600; line-height:1.55; color:#fff8f0;">${appData.scratchPromise}</div>
+              <canvas id="scratch-canvas" style="opacity:${scratchRevealed ? 0 : 1}; pointer-events:${scratchRevealed ? 'none' : 'auto'};"></canvas>
+            </div>
+            <button id="btn-reveal-scratch" class="glass-pill" style="margin-top:10px; height:36px; min-height:36px; padding:0 18px; font-size:12px;">Reveal</button>
+          </div>`;
+        initScratchCanvas();
+        document.getElementById('btn-reveal-scratch').onclick = revealScratchNow;
+      }
+
+      else if (idx === 7) {
+        overlay.innerHTML = `
+          <div class="stop-card glass wide" style="text-align:center;">
+            <span class="mini-badge">Stop 8 of 9 • Envelopes</span>
+            <h3 class="font-serif" style="margin:8px 0 4px; font-size:21px; color:var(--gold-light);">“Open When...”</h3>
+            <p style="font-size:11.5px; color:var(--text-muted); margin:0;">Tap a crimson wax seal to read</p>
+            <div class="env-grid">
+              ${appData.envelopes.map((ev, ei) => `
+                <button class="env-card" data-ei="${ei}">
+                  <div class="wax-seal">❤</div>
+                  <div style="font-size:12px; font-weight:600; color:#fff8f0;">${ev.title}</div>
+                </button>`).join('')}
+            </div>
+          </div>`;
+        overlay.querySelectorAll('.env-card').forEach(c => {
+          c.onclick = () => {
+            const ev = appData.envelopes[parseInt(c.dataset.ei, 10)];
+            openLetterModal(ev.title, ev.body);
+          };
+        });
+      }
+
+      else if (idx === 8) {
+        overlay.innerHTML = `
+          <div class="stop-card glass wide" style="text-align:center;">
+            <span class="mini-badge">Happy New Year 2027</span>
+            <h2 class="font-script" style="font-size:48px; margin:8px 0 6px; line-height:1.1; color:var(--gold-light); text-shadow:0 0 26px rgba(255,107,168,0.7);">${coupleTitle()}</h2>
+            <div style="display:flex; gap:8px; margin-bottom:14px;">
+              <input id="wish-input" class="fld-input" type="text" maxlength="60" placeholder="Type a 2027 wish..." />
+              <button id="btn-launch-wish" class="cta-pill" style="padding:0 15px; font-size:12px; white-space:nowrap;">Launch ✨</button>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+              <button id="fin-read-letter" class="glass-pill" style="height:40px; padding:0 16px; font-size:12.5px;">Read New Year Letter</button>
+              <button id="fin-download-video" class="cta-pill" style="height:40px; padding:0 18px; font-size:12.5px;">⬇ Download Video</button>
+              <button id="fin-replay" class="glass-pill" style="height:40px; padding:0 16px; font-size:12px;">Replay Tour</button>
+            </div>
+          </div>`;
+        document.getElementById('btn-launch-wish').onclick = () => {
+          const val = (document.getElementById('wish-input').value || '').trim();
+          spawnSkyLantern(); spawnSkyLantern(); launchFirework(0, 10, -10);
+          playChime(587.33, 1.5, 0.12);
+          showToast(val ? `Lantern launched: “${val}” ✨` : 'Your 2027 wish lantern is rising! ✨');
+          document.getElementById('wish-input').value = '';
+        };
+        document.getElementById('fin-read-letter').onclick = () => openLetterModal('Happy New Year 2027', appData.finaleLetter);
+        document.getElementById('fin-download-video').onclick = openDownloadModal;
+        document.getElementById('fin-replay').onclick = () => goToStop(0);
+      }
+    }
+
+    function revealScratchNow() {
+      scratchRevealed = true;
+      const sc = document.getElementById('scratch-canvas');
+      if (sc) { sc.style.opacity = '0'; sc.style.pointerEvents = 'none'; }
+      spawnConfettiPop(window.innerWidth / 2, window.innerHeight / 2, 10);
+    }
+    function initScratchCanvas() {
+      const cv = document.getElementById('scratch-canvas');
+      if (!cv || scratchRevealed) return;
+      const rect = cv.parentElement.getBoundingClientRect();
+      cv.width = rect.width || 320; cv.height = rect.height || 156;
+      const g = cv.getContext('2d');
+      const foil = g.createLinearGradient(0, 0, cv.width, cv.height);
+      foil.addColorStop(0, '#f5c976'); foil.addColorStop(0.5, '#ff9bc7'); foil.addColorStop(1, '#d89b48');
+      g.fillStyle = foil; g.fillRect(0, 0, cv.width, cv.height);
+      g.fillStyle = 'rgba(28,12,34,0.85)'; g.font = '700 14px "Plus Jakarta Sans", sans-serif'; g.textAlign = 'center';
+      g.fillText('Scratch with finger or mouse ✨', cv.width / 2, cv.height / 2 + 5);
+      let drawing = false, strokes = 0;
+      const getPt = (e) => {
+        const r = cv.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+      };
+      const scratch = (e) => {
+        if (!drawing) return;
+        const p = getPt(e);
+        g.globalCompositeOperation = 'destination-out';
+        g.beginPath(); g.arc(p.x, p.y, 24, 0, Math.PI * 2); g.fill();
+        strokes++;
+        if (strokes > 26 && !scratchRevealed) {
+          const d = g.getImageData(0, 0, cv.width, cv.height).data;
+          let cleared = 0, total = 0;
+          for (let i = 3; i < d.length; i += 64) { total++; if (d[i] < 128) cleared++; }
+          if (cleared / total > 0.42) revealScratchNow();
+        }
+      };
+      cv.addEventListener('mousedown', (e) => { drawing = true; scratch(e); });
+      cv.addEventListener('mousemove', scratch);
+      window.addEventListener('mouseup', () => { drawing = false; });
+      cv.addEventListener('touchstart', (e) => { drawing = true; scratch(e); }, { passive: true });
+      cv.addEventListener('touchmove', (e) => { scratch(e); }, { passive: true });
+      window.addEventListener('touchend', () => { drawing = false; });
+    }
+
+    function openLetterModal(title, body) {
+      document.getElementById('letter-modal-title').textContent = title;
+      document.getElementById('letter-modal-body').textContent = body;
+      document.getElementById('letter-modal').classList.remove('hidden');
+    }
+    document.getElementById('btn-close-letter').onclick = () => document.getElementById('letter-modal').classList.add('hidden');
+    document.getElementById('btn-close-letter-x').onclick = () => document.getElementById('letter-modal').classList.add('hidden');
+
+    // Navigation & Auto-Tour & Clean Reel
+    document.getElementById('btn-prev').onclick = () => goToStop(currentStop - 1);
+    document.getElementById('btn-next').onclick = () => goToStop(currentStop + 1);
+    document.getElementById('btn-next-pill').onclick = () => goToStop(currentStop + 1);
+
+    function scheduleAutoTour() {
+      clearTimeout(autoTourTimer);
+      if (!isAutoTour) return;
+      autoTourTimer = setTimeout(() => goToStop(currentStop + 1), STOPS[currentStop].dur || 6500);
+    }
+    function toggleAutoTour() {
+      isAutoTour = !isAutoTour;
+      document.getElementById('btn-top-autotour').innerHTML = isAutoTour
+        ? '<span>❚❚</span><span class="lbl-hide-sm">Pause</span>'
+        : '<span>▶</span><span class="lbl-hide-sm">Auto-Tour</span>';
+      if (isAutoTour) { showToast('Auto-Tour started'); scheduleAutoTour(); }
+      else { clearTimeout(autoTourTimer); showToast('Auto-Tour paused'); }
+    }
+    document.getElementById('btn-top-autotour').onclick = toggleAutoTour;
+
+    function toggleCleanReel() {
+      isCleanReel = !isCleanReel;
+      document.body.classList.toggle('clean-reel', isCleanReel);
+      document.getElementById('reel-restore-btn').classList.toggle('hidden', !isCleanReel);
+    }
+    document.getElementById('btn-clean-reel').onclick = toggleCleanReel;
+    document.getElementById('reel-restore-btn').onclick = toggleCleanReel;
+
+    // =========================================================================
+    // PASSCODE LOCK SCREEN
+    // =========================================================================
+    const pinDotEls = Array.from(document.querySelectorAll('#pin-dots .pin-dot'));
+    function updatePinDots() { pinDotEls.forEach((d, i) => d.classList.toggle('filled', i < pinEntry.length)); }
+    function unlockTour() {
+      isUnlocked = true;
+      ensureAudioCtx();
+      playChime(523.25, 1.2, 0.12);
+      setTimeout(() => playChime(659.25, 1.4, 0.12), 160);
+      startBgMusic();
+      document.getElementById('lock-screen').classList.add('unlocked');
+      document.getElementById('nav-bar').classList.remove('hidden');
+      goToStop(0);
+    }
+    function handlePinKey(k) {
+      if (k === 'clr') { pinEntry = ''; updatePinDots(); return; }
+      if (k === 'del') { pinEntry = pinEntry.slice(0, -1); updatePinDots(); return; }
+      if (pinEntry.length >= 4) return;
+      pinEntry += k; updatePinDots();
+      if (pinEntry.length === 4) {
+        if (pinEntry === String(appData.passcode || '3112')) {
+          setTimeout(unlockTour, 160);
+        } else {
+          const card = document.getElementById('lock-card');
+          card.classList.add('shake');
+          setTimeout(() => { card.classList.remove('shake'); pinEntry = ''; updatePinDots(); }, 360);
+        }
+      }
+    }
+    document.querySelectorAll('.key-btn').forEach(b => b.onclick = () => handlePinKey(b.dataset.k));
+
+    window.addEventListener('keydown', (e) => {
+      const tag = ((e.target && e.target.tagName) || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (!isUnlocked && !document.getElementById('lock-screen').classList.contains('unlocked')) {
+        if (/^[0-9]$/.test(e.key)) handlePinKey(e.key);
+        else if (e.key === 'Backspace') handlePinKey('del');
+        return;
+      }
+      if (e.key === 'Escape') {
+        document.getElementById('custom-drawer').classList.remove('open');
+        document.getElementById('letter-modal').classList.add('hidden');
+        if (!isExporting) document.getElementById('download-modal').classList.add('hidden');
+      } else if (e.key.toLowerCase() === 'h') {
+        toggleCleanReel();
+      } else if (e.key === 'ArrowRight') goToStop(currentStop + 1);
+      else if (e.key === 'ArrowLeft') goToStop(currentStop - 1);
+    });
+
+    // =========================================================================
+    // 4-TAB CUSTOMIZE TEMPLATE DRAWER
+    // =========================================================================
+    function syncHeaderAndLock() {
+      document.getElementById('lock-title').textContent = coupleTitle();
+      document.getElementById('lock-subtitle').textContent = appData.subtitle || 'Our 2027 Guided Memory Tour';
+      // Show "(Default: 3112)" hint ONLY when still default AND in Template Mode
+      const showHint = !isViewerMode && String(appData.passcode) === '3112';
+      document.getElementById('lock-hint').textContent = showHint ? '(Default: 3112)' : '';
+      if (threeReady && archTitleMat) {
+        archTitleMat.map = makeTitleSignTexture(coupleTitle());
+        archTitleMat.needsUpdate = true;
+      }
+      applyVibe(appData.vibe || 'midnight');
+    }
+
+    let mediaRec = null, recChunks = [], recSec = 0, recTick = null;
+
+    function renderDrawerTab(tab) {
+      document.querySelectorAll('.d-tab').forEach(b => b.classList.toggle('active', b.dataset.dtab === tab));
+      const body = document.getElementById('drawer-body');
+      body.innerHTML = '';
+
+      if (tab === 'basics') {
+        body.innerHTML = `
+          <div class="row-2">
+            <div><label class="fld-label">Name 1</label><input id="c-n1" class="fld-input" value="${appData.name1}" /></div>
+            <div><label class="fld-label">Name 2</label><input id="c-n2" class="fld-input" value="${appData.name2}" /></div>
+          </div>
+          <div><label class="fld-label">Welcome Subtitle</label><input id="c-sub" class="fld-input" value="${appData.subtitle}" /></div>
+          <div class="row-2">
+            <div><label class="fld-label">4-Digit Passcode</label><input id="c-pin" maxlength="4" class="fld-input" value="${appData.passcode}" /></div>
+            <div><label class="fld-label">Special Date</label><input id="c-date" type="date" class="fld-input" value="${appData.specialDate}" /></div>
+          </div>
+          <div>
+            <label class="fld-label">Color Vibe</label>
+            <div class="vibe-grid">
+              ${Object.entries(VIBES).map(([k, v]) => `<button class="vibe-btn ${appData.vibe === k ? 'active' : ''}" data-v="${k}">${v.name}</button>`).join('')}
+            </div>
+          </div>
+          <div><label class="fld-label">New Year 2027 Letter</label><textarea id="c-letter" rows="5" class="fld-textarea">${appData.finaleLetter}</textarea></div>`;
+        const bind = (id, fn) => document.getElementById(id).addEventListener('input', (e) => { fn(e); syncHeaderAndLock(); saveLocalDraft(); if (isUnlocked) renderStopCard(currentStop); });
+        bind('c-n1', e => appData.name1 = e.target.value);
+        bind('c-n2', e => appData.name2 = e.target.value);
+        bind('c-sub', e => appData.subtitle = e.target.value);
+        bind('c-pin', e => appData.passcode = e.target.value.replace(/\D/g, '').slice(0, 4) || '3112');
+        bind('c-date', e => appData.specialDate = e.target.value);
+        bind('c-letter', e => appData.finaleLetter = e.target.value);
+        body.querySelectorAll('.vibe-btn').forEach(b => b.onclick = () => { applyVibe(b.dataset.v); saveLocalDraft(); renderDrawerTab('basics'); });
+      }
+
+      else if (tab === 'media') {
+        const header = document.createElement('div');
+        header.innerHTML = `<div style="font-size:12px; font-weight:700; color:var(--gold-light);">Photos (up to 6, auto-compressed to 1080px JPEG)</div>`;
+        body.appendChild(header);
+        appData.photos.forEach((p, i) => {
+          const slot = document.createElement('div');
+          slot.style.cssText = 'background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:10px; display:flex; gap:10px;';
+          slot.innerHTML = `
+            <img src="${getPhotoSrc(p, i)}" style="width:54px; height:66px; object-fit:cover; border-radius:8px; flex-shrink:0;" />
+            <div style="flex:1; display:flex; flex-direction:column; gap:5px; min-width:0;">
+              <div style="display:flex; gap:6px; align-items:center; justify-content:space-between;">
+                <label class="glass-pill" style="padding:3px 10px; min-height:28px; font-size:10.5px;">Upload<input type="file" accept="image/*" class="hidden p-file" /></label>
+                <div style="display:flex; gap:4px;">
+                  ${i > 0 ? `<button class="p-up" style="background:rgba(255,255,255,0.1); border:none; color:#fff; border-radius:6px; padding:2px 6px; font-size:10px; cursor:pointer;">↑</button>` : ''}
+                  ${!p.isSample ? `<button class="p-rm" style="background:none; border:none; color:#fda4af; font-size:10.5px; cursor:pointer;">Remove</button>` : `<span style="font-size:10px; color:var(--text-muted);">Sample</span>`}
+                </div>
+              </div>
+              <input class="fld-input p-front" style="padding:4px 8px; font-size:11px;" value="${p.front || ''}" placeholder="Front caption" />
+              <div style="display:flex; gap:4px;">
+                <input class="fld-input p-date" style="padding:4px 8px; font-size:10.5px; width:44%;" value="${p.date || ''}" placeholder="Date" />
+                <input class="fld-input p-place" style="padding:4px 8px; font-size:10.5px; width:56%;" value="${p.place || ''}" placeholder="Place" />
+              </div>
+              <input class="fld-input p-note" style="padding:4px 8px; font-size:11px;" value="${p.note || ''}" placeholder="Back memory note" />
+            </div>`;
+          slot.querySelector('.p-file').onchange = async (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            try {
+              const url = await compressImage(f);
+              p.isSample = false; p.url = url;
+              saveLocalDraft(); renderDrawerTab('media');
+              if (isUnlocked && currentStop === 2) renderStopCard(2);
+              showToast(`Photo ${i + 1} added & compressed!`);
+            } catch (err) { showToast('Could not read image'); }
+          };
+          const up = slot.querySelector('.p-up');
+          if (up) up.onclick = () => {
+            const tmp = appData.photos[i - 1];
+            appData.photos[i - 1] = appData.photos[i];
+            appData.photos[i] = tmp;
+            saveLocalDraft(); renderDrawerTab('media');
+          };
+          const rm = slot.querySelector('.p-rm');
+          if (rm) rm.onclick = () => { p.isSample = true; p.url = ''; p.sampleIdx = i; saveLocalDraft(); renderDrawerTab('media'); };
+          slot.querySelector('.p-front').oninput = (e) => { p.front = e.target.value; saveLocalDraft(); };
+          slot.querySelector('.p-date').oninput = (e) => { p.date = e.target.value; saveLocalDraft(); };
+          slot.querySelector('.p-place').oninput = (e) => { p.place = e.target.value; saveLocalDraft(); };
+          slot.querySelector('.p-note').oninput = (e) => { p.note = e.target.value; saveLocalDraft(); };
+          body.appendChild(slot);
+        });
+
+        const av = document.createElement('div');
+        av.style.cssText = 'display:flex; flex-direction:column; gap:12px; margin-top:6px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.12);';
+        av.innerHTML = `
+          <div>
+            <label class="fld-label">Short Video Clip (Cinema &amp; Video Export)</label>
+            <input id="c-vid" type="file" accept="video/*" class="fld-input" style="font-size:11px;" />
+            ${appData.videoUrl ? `<button id="c-vid-clr" class="glass-pill" style="margin-top:6px; min-height:30px; padding:4px 12px; font-size:11px;">Remove Video</button>` : ''}
+          </div>
+          <div>
+            <label class="fld-label">Background Song (MP3 / M4A / WAV)</label>
+            <input id="c-song" type="file" accept="audio/*" class="fld-input" style="font-size:11px;" />
+            ${appData.bgMusicUrl ? `<button id="c-song-clr" class="glass-pill" style="margin-top:6px; min-height:30px; padding:4px 12px; font-size:11px;">Use Ambient Piano</button>` : ''}
+          </div>
+          <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12); border-radius:14px; padding:12px;">
+            <label class="fld-label">Voice Note (Upload OR Record Live)</label>
+            <input id="c-voice" type="file" accept="audio/*" class="fld-input" style="font-size:11px; margin-bottom:8px;" />
+            <div style="display:flex; gap:8px; align-items:center;">
+              <button id="c-rec" class="cta-pill" style="height:36px; min-height:36px; padding:0 14px; font-size:11.5px;">● Record Voice Note</button>
+              <span id="c-rec-time" style="font-size:11px; color:var(--gold-light);"></span>
+            </div>
+            ${appData.voiceNoteUrl ? `<audio src="${appData.voiceNoteUrl}" controls style="width:100%; margin-top:8px; height:32px;"></audio><button id="c-voice-clr" class="glass-pill" style="margin-top:6px; min-height:30px; padding:4px 12px; font-size:11px;">Delete Voice Note</button>` : ''}
+          </div>`;
+        body.appendChild(av);
+
+        const loadFileDataUrl = (file, cb) => { const rd = new FileReader(); rd.onload = (ev) => cb(ev.target.result); rd.readAsDataURL(file); };
+        av.querySelector('#c-vid').onchange = (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          loadFileDataUrl(f, (url) => { appData.videoUrl = url; saveLocalDraft(); renderDrawerTab('media'); showToast('Video clip added!'); });
+        };
+        av.querySelector('#c-song').onchange = (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          loadFileDataUrl(f, (url) => { appData.bgMusicUrl = url; saveLocalDraft(); if (isUnlocked && !isMuted) startBgMusic(); renderDrawerTab('media'); showToast('Background song updated!'); });
+        };
+        av.querySelector('#c-voice').onchange = (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          loadFileDataUrl(f, (url) => { appData.voiceNoteUrl = url; saveLocalDraft(); renderDrawerTab('media'); showToast('Voice note added!'); });
+        };
+        const vc = av.querySelector('#c-vid-clr'); if (vc) vc.onclick = () => { appData.videoUrl = ''; saveLocalDraft(); renderDrawerTab('media'); };
+        const sc = av.querySelector('#c-song-clr'); if (sc) sc.onclick = () => { appData.bgMusicUrl = ''; saveLocalDraft(); renderDrawerTab('media'); };
+        const vnc = av.querySelector('#c-voice-clr'); if (vnc) vnc.onclick = () => { appData.voiceNoteUrl = ''; saveLocalDraft(); renderDrawerTab('media'); };
+
+        av.querySelector('#c-rec').onclick = async () => {
+          const btn = av.querySelector('#c-rec');
+          if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); clearInterval(recTick); btn.textContent = '● Record Voice Note'; return; }
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            recChunks = []; recSec = 0; mediaRec = new MediaRecorder(stream);
+            mediaRec.ondataavailable = (ev) => { if (ev.data.size > 0) recChunks.push(ev.data); };
+            mediaRec.onstop = () => {
+              stream.getTracks().forEach(t => t.stop());
+              const blob = new Blob(recChunks, { type: 'audio/webm' });
+              loadFileDataUrl(blob, (url) => { appData.voiceNoteUrl = url; saveLocalDraft(); renderDrawerTab('media'); showToast('Voice note saved!'); });
+            };
+            mediaRec.start(); btn.textContent = '■ Stop Recording';
+            recTick = setInterval(() => { recSec++; av.querySelector('#c-rec-time').textContent = `${recSec}s`; }, 1000);
+          } catch (err) { showToast('Microphone permission unavailable'); }
+        };
+      }
+
+      else if (tab === 'surprises') {
+        body.innerHTML = `
+          <div><label class="fld-label">Scratch-Off 2027 Promise</label><textarea id="c-sp" rows="2" class="fld-textarea">${appData.scratchPromise}</textarea></div>
+          <hr style="border:none; border-top:1px solid rgba(255,255,255,0.1);" />
+          <div style="font-size:12px; font-weight:700; color:var(--gold-light);">3 Memory Quiz Questions</div>
+          <div id="c-quiz-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+          <hr style="border:none; border-top:1px solid rgba(255,255,255,0.1);" />
+          <div style="font-size:12px; font-weight:700; color:var(--gold-light);">4 “Open When...” Envelopes</div>
+          <div id="c-env-list" style="display:flex; flex-direction:column; gap:8px;"></div>`;
+        document.getElementById('c-sp').oninput = (e) => { appData.scratchPromise = e.target.value; saveLocalDraft(); };
+        const ql = document.getElementById('c-quiz-list');
+        appData.quiz.forEach((q) => {
+          const box = document.createElement('div');
+          box.style.cssText = 'background:rgba(255,255,255,0.05); padding:8px; border-radius:12px; display:flex; flex-direction:column; gap:5px;';
+          box.innerHTML = `<input class="fld-input q-p" style="font-size:11.5px; padding:6px 8px;" value="${q.q}" />` +
+            q.opts.map((o, oi) => `<input class="fld-input q-o" data-oi="${oi}" style="font-size:11px; padding:4px 8px;" value="${o}" />`).join('') +
+            `<select class="fld-select q-a" style="font-size:11px; padding:5px 8px;">${[0,1,2].map(oi => `<option value="${oi}" ${q.ans === oi ? 'selected' : ''}>Correct: Option ${oi + 1}</option>`).join('')}</select>`;
+          box.querySelector('.q-p').oninput = (e) => { q.q = e.target.value; saveLocalDraft(); };
+          box.querySelectorAll('.q-o').forEach(inp => inp.oninput = (e) => { q.opts[parseInt(inp.dataset.oi, 10)] = e.target.value; saveLocalDraft(); });
+          box.querySelector('.q-a').onchange = (e) => { q.ans = parseInt(e.target.value, 10); saveLocalDraft(); };
+          ql.appendChild(box);
+        });
+        const el = document.getElementById('c-env-list');
+        appData.envelopes.forEach((ev) => {
+          const box = document.createElement('div');
+          box.style.cssText = 'background:rgba(255,255,255,0.05); padding:8px; border-radius:12px; display:flex; flex-direction:column; gap:5px;';
+          box.innerHTML = `<input class="fld-input e-t" style="font-size:11.5px; padding:6px 8px;" value="${ev.title}" />
+            <textarea rows="2" class="fld-textarea e-b" style="font-size:11px; padding:6px 8px;">${ev.body}</textarea>`;
+          box.querySelector('.e-t').oninput = (e) => { ev.title = e.target.value; saveLocalDraft(); };
+          box.querySelector('.e-b').oninput = (e) => { ev.body = e.target.value; saveLocalDraft(); };
+          el.appendChild(box);
+        });
+      }
+
+      else if (tab === 'share') {
+        const hasCloud = Boolean(APP_CONFIG.SUPABASE_URL && APP_CONFIG.SUPABASE_ANON_KEY);
+        body.innerHTML = `
+          <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,224,178,0.2); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:10px;">
+            <button id="btn-gen-partner-link" class="cta-pill" style="width:100%; height:44px; font-size:13px;">Generate Partner Link</button>
+            <div id="share-note" class="${hasCloud ? 'hidden' : ''}" style="font-size:11.5px; line-height:1.5; color:var(--gold-light); background:rgba(255,190,102,0.12); border:1px solid rgba(255,190,102,0.3); padding:10px 12px; border-radius:12px;">
+              Your edits are saved locally in this browser. Use <strong>Download Video</strong> anytime to share immediately — cloud partner links activate once Supabase keys are added to <code>APP_CONFIG</code>.
+            </div>
+            <div id="share-result" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+              <input id="share-url-out" class="fld-input" readonly style="font-size:11.5px; text-align:center;" />
+              <button id="btn-copy-share" class="glass-pill" style="height:38px; font-size:12px; color:var(--gold-light);">Copy Link</button>
+            </div>
+            <button id="btn-test-partner" class="glass-pill" style="width:100%; height:40px; font-size:12.5px;">Test Partner View Locally</button>
+            <button id="btn-reset-all" class="glass-pill" style="width:100%; height:38px; font-size:12px; color:#fda4af; border-color:rgba(253,164,175,0.3);">Reset to Defaults</button>
+          </div>`;
+
+        document.getElementById('btn-gen-partner-link').onclick = async () => {
+          if (!hasCloud) { showToast('Use Download Video right below to share immediately!'); return; }
+          const btn = document.getElementById('btn-gen-partner-link');
+          btn.disabled = true; btn.textContent = 'Saving to cloud...';
+          try {
+            const id = generateShortId();
+            const base = APP_CONFIG.SUPABASE_URL.replace(/\/$/, '');
+            const res = await fetch(`${base}/rest/v1/${APP_CONFIG.TABLE_NAME}`, {
+              method: 'POST',
+              headers: {
+                'apikey': APP_CONFIG.SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${APP_CONFIG.SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'return=minimal'
+              },
+              body: JSON.stringify({ id, payload: appData })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const link = `${window.location.origin}${window.location.pathname}?id=${id}`;
+            document.getElementById('share-url-out').value = link;
+            document.getElementById('share-result').classList.remove('hidden');
+            await copyTextSafe(link);
+            showToast('Partner link created & copied!');
+          } catch (err) {
+            showToast(`Could not save link (${err.message})`);
+          } finally {
+            btn.disabled = false; btn.textContent = 'Generate Partner Link';
+          }
+        };
+
+        document.getElementById('btn-copy-share').onclick = async () => {
+          const val = document.getElementById('share-url-out').value;
+          const ok = await copyTextSafe(val);
+          showToast(ok ? 'Link copied!' : 'Select & copy the link above');
+        };
+
+        document.getElementById('btn-test-partner').onclick = () => {
+          isViewerMode = true;
+          document.getElementById('custom-drawer').classList.remove('open');
+          document.getElementById('btn-open-custom').classList.add('hidden');
+          syncHeaderAndLock();
+          showToast('Previewing Partner View (refresh page to edit again)');
+        };
+
+        document.getElementById('btn-reset-all').onclick = () => {
+          appData = createDefaultData();
+          scratchRevealed = false; quizIdx = 0; quizScore = 0;
+          saveLocalDraft(); syncHeaderAndLock();
+          if (isUnlocked) renderStopCard(currentStop);
+          renderDrawerTab('share');
+          showToast('Reset to You & Me defaults');
+        };
+      }
+    }
+
+    document.querySelectorAll('.d-tab').forEach(b => b.onclick = () => renderDrawerTab(b.dataset.dtab));
+    document.getElementById('btn-open-custom').onclick = () => { document.getElementById('custom-drawer').classList.add('open'); renderDrawerTab('basics'); };
+    document.getElementById('btn-close-custom-x').onclick = () => document.getElementById('custom-drawer').classList.remove('open');
+    document.getElementById('btn-drawer-save').onclick = () => {
+      saveLocalDraft(); syncHeaderAndLock();
+      document.getElementById('custom-drawer').classList.remove('open');
+      if (isUnlocked) renderStopCard(currentStop);
+      showToast('Saved locally ✨');
+    };
+    document.getElementById('btn-drawer-download').onclick = () => {
+      saveLocalDraft();
+      document.getElementById('custom-drawer').classList.remove('open');
+      openDownloadModal();
+    };
+
+    // =========================================================================
+    // DIRECT ONE-CLICK "DOWNLOAD VIDEO" ENGINE (2D Canvas + Web Audio + MediaRecorder)
+    // =========================================================================
+    let dlFmt = '9:16';
+    let dlRes = '720';
+    let isExporting = false;
+    let exportCancelled = false;
+    let activeRecorder = null;
+    let activeAudioCtx = null;
+    let activeStream = null;
+    let activeExportRaf = null;
+    let exportedBlob = null;
+    let exportedFilename = 'You-and-Me-2027.mp4';
+    let exportedUrl = '';
+
+    document.getElementById('btn-top-download').onclick = openDownloadModal;
+    document.getElementById('btn-close-dl').onclick = () => {
+      if (isExporting) cancelExport();
+      document.getElementById('download-modal').classList.add('hidden');
+    };
+    document.getElementById('btn-dl-unsup-close').onclick = () => document.getElementById('download-modal').classList.add('hidden');
+
+    document.querySelectorAll('.dl-choice[data-fmt]').forEach(b => b.onclick = () => {
+      dlFmt = b.dataset.fmt;
+      document.querySelectorAll('.dl-choice[data-fmt]').forEach(x => x.classList.toggle('active', x === b));
+    });
+    document.querySelectorAll('.dl-choice[data-res]').forEach(b => b.onclick = () => {
+      dlRes = b.dataset.res;
+      document.querySelectorAll('.dl-choice[data-res]').forEach(x => x.classList.toggle('active', x === b));
+    });
+
+    function showDlView(viewId) {
+      ['dl-config-view', 'dl-render-view', 'dl-done-view', 'dl-unsupported-view'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function openDownloadModal() {
+      const testCanvas = document.createElement('canvas');
+      const supported = typeof MediaRecorder !== 'undefined' && typeof testCanvas.captureStream === 'function';
+      showDlView(supported ? 'dl-config-view' : 'dl-unsupported-view');
+      document.getElementById('download-modal').classList.remove('hidden');
+    }
+
+    function negotiateMimeType() {
+      const candidates = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4',
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm'
+      ];
+      for (const mime of candidates) {
+        try { if (MediaRecorder.isTypeSupported(mime)) return mime; } catch (e) {}
+      }
+      return '';
+    }
+
+    function sanitizeFilename(title) {
+      const base = (title || 'You-and-Me').replace(/&/g, 'and').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      return `${base || 'You-and-Me'}-2027`;
+    }
+
+    // Safe image preload (prevents canvas SecurityError taint)
+    function preloadSafeImage(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        if (!/^data:|^blob:/.test(src)) img.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve(null), 3500);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); resolve(null); };
+        img.src = src;
+      });
+    }
+
+    // Draw image with cover crop (never stretches!)
+    function drawImageCover(ctx, img, x, y, w, h, zoom = 1) {
+      if (!img) return;
+      const ir = img.width / Math.max(1, img.height);
+      const tr = w / Math.max(1, h);
+      let sw, sh, sx, sy;
+      if (ir > tr) {
+        sh = img.height / zoom;
+        sw = sh * tr;
+      } else {
+        sw = img.width / zoom;
+        sh = sw / tr;
+      }
+      sx = (img.width - sw) / 2;
+      sy = (img.height - sh) / 2;
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function wrapTextLines(ctx, text, maxWidth, maxLines = 4) {
+      const words = String(text || '').replace(/\n+/g, ' ').split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+          if (lines.length >= maxLines - 1) break;
+        } else {
+          line = test;
+        }
+      }
+      if (line && lines.length < maxLines) lines.push(line);
+      return lines;
+    }
+
+    function drawRoundRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function triggerDirectDownload(blob, filename) {
+      if (exportedUrl) try { URL.revokeObjectURL(exportedUrl); } catch (e) {}
+      exportedUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = exportedUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => a.remove(), 400);
+    }
+
+    function cleanupExportResources() {
+      if (activeExportRaf) { cancelAnimationFrame(activeExportRaf); activeExportRaf = null; }
+      if (activeStream) {
+        try { activeStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        activeStream = null;
+      }
+      if (activeAudioCtx) {
+        try { activeAudioCtx.close(); } catch (e) {}
+        activeAudioCtx = null;
+      }
+      activeRecorder = null;
+    }
+
+    function cancelExport() {
+      exportCancelled = true;
+      isExporting = false;
+      try { if (activeRecorder && activeRecorder.state !== 'inactive') activeRecorder.stop(); } catch (e) {}
+      cleanupExportResources();
+      showDlView('dl-config-view');
+      showToast('Render cancelled');
+    }
+    document.getElementById('btn-cancel-render').onclick = cancelExport;
+
+    // Synthesized dreamy ambient piano chord progression (Cmaj7–Am7–Fmaj7–G6)
+    function scheduleAmbientPiano(ctx, dest, durationSec) {
+      const master = ctx.createGain();
+      const lpf = ctx.createBiquadFilter();
+      lpf.type = 'lowpass';
+      lpf.frequency.value = 1400;
+      master.connect(lpf);
+      lpf.connect(dest);
+
+      master.gain.setValueAtTime(0.0001, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0.24, ctx.currentTime + 1.2);
+      master.gain.setValueAtTime(0.24, ctx.currentTime + Math.max(1.5, durationSec - 2.0));
+      master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + durationSec);
+
+      const chordLen = 3.0;
+      const totalChords = Math.ceil(durationSec / chordLen);
+      for (let c = 0; c < totalChords; c++) {
+        const notes = CHORDS[c % CHORDS.length];
+        const t0 = ctx.currentTime + c * chordLen;
+        notes.forEach((freq, ni) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0 + ni * 0.14);
+          g.gain.setValueAtTime(0.0001, t0 + ni * 0.14);
+          g.gain.exponentialRampToValueAtTime(ni === 0 ? 0.34 : 0.18, t0 + ni * 0.14 + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + chordLen + 0.8);
+          osc.connect(g); g.connect(master);
+          osc.start(t0 + ni * 0.14);
+          osc.stop(t0 + chordLen + 0.9);
+        });
+      }
+    }
+
+    async function startVideoExport() {
+      if (isExporting) return;
+      isExporting = true;
+      exportCancelled = false;
+      showDlView('dl-render-view');
+
+      const progFill = document.getElementById('dl-prog-fill');
+      const pctLabel = document.getElementById('dl-pct-label');
+      const sceneLabel = document.getElementById('dl-scene-label');
+      const setUI = (label, pct) => {
+        sceneLabel.textContent = label;
+        pctLabel.textContent = `${Math.round(pct)}%`;
+        progFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      };
+      setUI('Preparing fonts & photos...', 2);
+
+      // Brief font readiness guard (max 1.5s)
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
+      }
+
+      const isVert = dlFmt === '9:16';
+      const is1080 = dlRes === '1080';
+      const W = isVert ? (is1080 ? 1080 : 720) : (is1080 ? 1920 : 1280);
+      const H = isVert ? (is1080 ? 1920 : 1280) : (is1080 ? 1080 : 720);
+      const DURATION = 24.0;
+      const FPS = 30;
+      const scale = Math.min(W, H) / 720;
+
+      const canvas = document.getElementById('export-canvas-preview');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const v = VIBES[appData.vibe] || VIBES.midnight;
+
+      // Preload all 6 photos safely
+      const photosMeta = appData.photos.length ? appData.photos.slice(0, 6) : createDefaultData().photos;
+      const preloadedImgs = await Promise.all(photosMeta.map((p, i) => preloadSafeImage(getPhotoSrc(p, i))));
+      if (exportCancelled) return;
+
+      // Optional cinema video element
+      let cinVidEl = null;
+      if (appData.videoUrl) {
+        try {
+          cinVidEl = document.createElement('video');
+          cinVidEl.src = appData.videoUrl;
+          cinVidEl.muted = true;
+          cinVidEl.playsInline = true;
+          cinVidEl.loop = true;
+          if (!/^data:|^blob:/.test(appData.videoUrl)) cinVidEl.crossOrigin = 'anonymous';
+          await new Promise((res) => {
+            const tm = setTimeout(res, 1500);
+            cinVidEl.onloadeddata = () => { clearTimeout(tm); res(); };
+            cinVidEl.onerror = () => { clearTimeout(tm); cinVidEl = null; res(); };
+          });
+        } catch (e) { cinVidEl = null; }
+      }
+      if (exportCancelled) return;
+
+      // Setup capture stream + optional Web Audio track
+      const canvasStream = canvas.captureStream(FPS);
+      const combinedTracks = [...canvasStream.getVideoTracks()];
+      const includeAudio = document.getElementById('dl-audio-toggle').checked;
+
+      if (includeAudio) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) {
+            activeAudioCtx = new AC();
+            const dest = activeAudioCtx.createMediaStreamDestination();
+            let usedUploaded = false;
+            if (appData.bgMusicUrl) {
+              try {
+                const resp = await fetch(appData.bgMusicUrl);
+                const ab = await resp.arrayBuffer();
+                const decoded = await activeAudioCtx.decodeAudioData(ab);
+                const src = activeAudioCtx.createBufferSource();
+                src.buffer = decoded;
+                src.loop = true;
+                const g = activeAudioCtx.createGain();
+                g.gain.setValueAtTime(0.0001, activeAudioCtx.currentTime);
+                g.gain.linearRampToValueAtTime(0.75, activeAudioCtx.currentTime + 1.0);
+                g.gain.setValueAtTime(0.75, activeAudioCtx.currentTime + DURATION - 2.0);
+                g.gain.linearRampToValueAtTime(0.0001, activeAudioCtx.currentTime + DURATION);
+                src.connect(g); g.connect(dest);
+                src.start(0);
+                usedUploaded = true;
+              } catch (e) { usedUploaded = false; }
+            }
+            if (!usedUploaded) scheduleAmbientPiano(activeAudioCtx, dest, DURATION);
+            const at = dest.stream.getAudioTracks();
+            if (at.length) combinedTracks.push(at[0]);
+          }
+        } catch (e) { /* proceed cleanly with video only */ }
+      }
+      if (exportCancelled) return;
+
+      activeStream = new MediaStream(combinedTracks);
+      const chosenMime = negotiateMimeType();
+      const vBps = is1080 ? 7000000 : 4000000;
+      const chunks = [];
+
+      try {
+        const opts = { videoBitsPerSecond: vBps, audioBitsPerSecond: 128000 };
+        if (chosenMime) opts.mimeType = chosenMime;
+        activeRecorder = new MediaRecorder(activeStream, opts);
+      } catch (e) {
+        activeRecorder = new MediaRecorder(activeStream);
+      }
+
+      activeRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+      };
+
+      activeRecorder.onstop = () => {
+        const actualMime = activeRecorder ? (activeRecorder.mimeType || chosenMime || 'video/webm') : 'video/webm';
+        cleanupExportResources();
+        if (exportCancelled) return;
+
+        isExporting = false;
+        const ext = actualMime.toLowerCase().includes('mp4') ? 'mp4' : 'webm';
+        exportedFilename = `${sanitizeFilename(coupleTitle())}.${ext}`;
+        exportedBlob = new Blob(chunks, { type: actualMime });
+        const sizeMB = (exportedBlob.size / (1024 * 1024)).toFixed(1);
+
+        // Automatically trigger direct browser file download
+        triggerDirectDownload(exportedBlob, exportedFilename);
+
+        const vidPreview = document.getElementById('dl-result-video');
+        vidPreview.src = exportedUrl;
+        document.getElementById('dl-file-badge').textContent = `${ext.toUpperCase()} • ${W}×${H} • 24s • ${sizeMB} MB`;
+
+        // Enable mobile native Save to Photos / Share if supported
+        const shareBtn = document.getElementById('btn-dl-share');
+        try {
+          const testFile = new File([exportedBlob], exportedFilename, { type: actualMime });
+          if (navigator.canShare && navigator.canShare({ files: [testFile] })) {
+            shareBtn.classList.remove('hidden');
+            shareBtn.onclick = () => navigator.share({ files: [testFile], title: coupleTitle() + ' — 2027' }).catch(() => {});
+          } else shareBtn.classList.add('hidden');
+        } catch (e) { shareBtn.classList.add('hidden'); }
+
+        showDlView('dl-done-view');
+        showToast('Your 2027 video is ready!');
+      };
+
+      // Deterministic starfield, bokeh lanterns & fireworks pool
+      const stars = Array.from({ length: 90 }, (_, i) => ({
+        x: ((i * 173) % 1000) / 1000,
+        y: ((i * 97) % 620) / 1000,
+        r: (0.8 + (i % 3) * 0.7) * scale,
+        ph: i * 0.7
+      }));
+      const lanterns = Array.from({ length: 16 }, (_, i) => ({
+        x: ((i * 139 + 40) % 960) / 1000,
+        offset: (i * 0.37) % 1,
+        speed: 0.045 + (i % 4) * 0.015,
+        sz: (10 + (i % 3) * 5) * scale
+      }));
+      const bursts = [
+        { t: 19.3, x: 0.28, y: 0.24, c: v.fwColors[0] },
+        { t: 20.1, x: 0.72, y: 0.21, c: v.fwColors[1] },
+        { t: 21.0, x: 0.50, y: 0.16, c: v.fwColors[2] },
+        { t: 21.8, x: 0.22, y: 0.30, c: v.fwColors[3] },
+        { t: 22.5, x: 0.78, y: 0.28, c: v.fwColors[4] }
+      ];
+
+      // Shared Romantic Backdrop Helper
+      function drawBackdrop(t) {
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, v.top);
+        bg.addColorStop(0.55, v.mid);
+        bg.addColorStop(0.84, v.bot);
+        bg.addColorStop(1, v.oceanHex);
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+        // Crescent / glowing moon
+        const mx = W * 0.8, my = H * 0.14, mr = 38 * scale;
+        const mg = ctx.createRadialGradient(mx, my, mr * 0.2, mx, my, mr * 3.4);
+        mg.addColorStop(0, 'rgba(255,244,210,0.92)');
+        mg.addColorStop(0.28, 'rgba(255,214,150,0.35)');
+        mg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = mg; ctx.fillRect(mx - mr * 3.5, my - mr * 3.5, mr * 7, mr * 7);
+        ctx.fillStyle = '#fff6d8'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+
+        // Twinkling stars
+        stars.forEach(s => {
+          const alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.2 + s.ph));
+          ctx.fillStyle = `rgba(255,248,230,${alpha.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Shimmering ocean band
+        const horizon = H * 0.78;
+        ctx.fillStyle = v.oceanHex; ctx.fillRect(0, horizon, W, H - horizon);
+        for (let r = 0; r < 9; r++) {
+          const y = horizon + (r + 1) * ((H - horizon) / 10);
+          const rw = (80 + r * 28 + Math.sin(t * 1.8 + r) * 20) * scale;
+          ctx.fillStyle = `rgba(255,220,165,${(0.22 - r * 0.018).toFixed(3)})`;
+          ctx.fillRect(mx - rw * 0.5, y, rw, 2.5 * scale);
+        }
+
+        // Soft floating bokeh lanterns
+        lanterns.forEach(l => {
+          const ly = (1 - ((t * l.speed + l.offset) % 1.15)) * (H * 0.92);
+          const lx = l.x * W + Math.sin(t * 1.2 + l.offset * 10) * 16 * scale;
+          ctx.fillStyle = 'rgba(255,196,110,0.22)';
+          ctx.beginPath(); ctx.arc(lx, ly, l.sz * 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,236,184,0.85)';
+          drawRoundRectPath(ctx, lx - l.sz * 0.45, ly - l.sz * 0.6, l.sz * 0.9, l.sz * 1.2, 4 * scale);
+          ctx.fill();
+        });
+      }
+
+      function drawFireworkBurst(bx, by, p, color) {
+        const count = 28;
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2;
+          const dist = p * 165 * scale * (0.65 + (i % 3) * 0.18);
+          const fx = bx + Math.cos(ang) * dist;
+          const fy = by + Math.sin(ang) * dist + p * p * 55 * scale;
+          ctx.fillStyle = color;
+          ctx.globalAlpha = Math.max(0, 1 - p);
+          ctx.beginPath(); ctx.arc(fx, fy, (3.2 - p * 1.6) * scale, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawFrame(t) {
+        drawBackdrop(t);
+        const title = coupleTitle();
+
+        // 0.0 - 3.0s: Welcome Midnight Scene
+        if (t < 3.0) {
+          setUI('Rendering Welcome...', (t / DURATION) * 100);
+          const p = t / 3.0;
+          const fade = Math.min(1, p * 3.0);
+          const zoom = 1 + p * 0.06;
+          ctx.save();
+          ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-W / 2, -H / 2);
+          ctx.globalAlpha = fade;
+
+          // Fairy-light arch
+          const archR = Math.min(W, H) * 0.34;
+          ctx.strokeStyle = v.gold; ctx.lineWidth = 4 * scale;
+          ctx.beginPath(); ctx.arc(W / 2, H * 0.56, archR, Math.PI, 0); ctx.stroke();
+          for (let b = 0; b <= 10; b++) {
+            const ang = Math.PI + (b / 10) * Math.PI;
+            const bx = W / 2 + Math.cos(ang) * archR;
+            const by = H * 0.56 + Math.sin(ang) * archR;
+            ctx.fillStyle = b % 2 === 0 ? '#ffe7b8' : v.accent2;
+            ctx.beginPath(); ctx.arc(bx, by, 7 * scale, 0, Math.PI * 2); ctx.fill();
+          }
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = v.gold;
+          ctx.font = `700 ${18 * scale}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText('WELCOME TO 2027', W / 2, H * 0.42);
+
+          const tg = ctx.createLinearGradient(W * 0.2, H * 0.48, W * 0.8, H * 0.56);
+          tg.addColorStop(0, '#fff8f0'); tg.addColorStop(0.5, v.gold); tg.addColorStop(1, v.accent);
+          ctx.fillStyle = tg;
+          ctx.font = `${86 * scale}px "Great Vibes", Georgia, cursive`;
+          ctx.fillText(title, W / 2, H * 0.52);
+
+          ctx.fillStyle = 'rgba(255,244,230,0.86)';
+          ctx.font = `500 ${20 * scale}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText(appData.subtitle || 'Our 2027 Guided Memory Tour', W / 2, H * 0.60);
+          ctx.restore();
+        }
+
+        // 3.0 - 6.0s: Heart Ring & Time Together
+        else if (t < 6.0) {
+          setUI('Rendering Time Together...', (t / DURATION) * 100);
+          const p = (t - 3.0) / 3.0;
+          const pulse = 1 + Math.sin(p * Math.PI * 4) * 0.05;
+          ctx.save();
+          ctx.translate(W / 2, H * 0.41); ctx.scale(pulse, pulse);
+          ctx.strokeStyle = v.accent; ctx.lineWidth = 6 * scale;
+          ctx.shadowColor = v.accent; ctx.shadowBlur = 24 * scale;
+          ctx.beginPath();
+          for (let a = 0; a <= Math.PI * 2 + 0.05; a += 0.1) {
+            const hx = 16 * Math.pow(Math.sin(a), 3) * 8.2 * scale;
+            const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * 8.2 * scale;
+            if (a === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Glassmorphic counter card
+          const cw = Math.min(W * 0.84, 540 * scale), ch = 152 * scale;
+          const cx = (W - cw) / 2, cy = H * 0.60;
+          ctx.fillStyle = 'rgba(14, 9, 30, 0.72)';
+          drawRoundRectPath(ctx, cx, cy, cw, ch, 24 * scale); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,224,178,0.42)'; ctx.lineWidth = 2 * scale; ctx.stroke();
+
+          const el = calcElapsed(appData.specialDate);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = v.gold;
+          ctx.font = `700 ${16 * scale}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText('TIME TOGETHER', W / 2, cy + 40 * scale);
+          ctx.fillStyle = '#fff8f0';
+          ctx.font = `700 ${34 * scale}px "Playfair Display", Georgia, serif`;
+          ctx.fillText(`${el.yrs} Yrs • ${el.days} Days • ${el.hrs} Hrs`, W / 2, cy + 92 * scale);
+          ctx.fillStyle = 'rgba(255,241,226,0.75)';
+          ctx.font = `500 ${16 * scale}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText(`Since ${appData.specialDate}`, W / 2, cy + 126 * scale);
+        }
+
+        // 6.0 - 13.5s: Animated Polaroid Gallery
+        else if (t < 13.5) {
+          setUI('Rendering Polaroids...', (t / DURATION) * 100);
+          const count = Math.max(1, preloadedImgs.length);
+          const seg = 7.5 / count;
+          const localT = t - 6.0;
+          const idx = Math.min(count - 1, Math.floor(localT / seg));
+          const p = (localT - idx * seg) / seg;
+          const fade = p < 0.14 ? p / 0.14 : (p > 0.86 ? (1 - p) / 0.14 : 1);
+          const meta = photosMeta[idx];
+          const img = preloadedImgs[idx];
+          const tilt = (idx % 2 === 0 ? -0.045 : 0.045) + (p - 0.5) * 0.02;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, fade));
+          ctx.translate(W / 2, H * 0.48); ctx.rotate(tilt);
+
+          const pw = Math.min(W * 0.72, 430 * scale);
+          const ph = pw * 1.24;
+          const px = -pw / 2, py = -ph / 2;
+
+          ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 32 * scale; ctx.shadowOffsetY = 16 * scale;
+          ctx.fillStyle = '#fcf6ec';
+          drawRoundRectPath(ctx, px, py, pw, ph, 16 * scale); ctx.fill();
+          ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+          const pad = 18 * scale;
+          const iw = pw - pad * 2, ih = ph * 0.74;
+          ctx.save();
+          drawRoundRectPath(ctx, px + pad, py + pad, iw, ih, 10 * scale); ctx.clip();
+          if (img) {
+            drawImageCover(ctx, img, px + pad, py + pad, iw, ih, 1 + p * 0.08);
+          } else {
+            const fg = ctx.createLinearGradient(px, py, px + pw, py + ih);
+            fg.addColorStop(0, v.mid); fg.addColorStop(1, v.accent);
+            ctx.fillStyle = fg; ctx.fillRect(px + pad, py + pad, iw, ih);
+          }
+          ctx.restore();
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#261b18';
+          ctx.font = `700 ${24 * scale}px "Playfair Display", Georgia, serif`;
+          ctx.fillText(meta.front || meta.date || 'Our Memory', 0, py + pad + ih + 40 * scale);
+          ctx.fillStyle = '#6c5346';
+          ctx.font = `500 ${14.5 * scale}px "Plus Jakarta Sans", sans-serif`;
+          const noteLines = wrapTextLines(ctx, `${meta.date ? meta.date + ' • ' : ''}${meta.note || ''}`, pw - 36 * scale, 2);
+          noteLines.forEach((ln, li) => ctx.fillText(ln, 0, py + pad + ih + (66 + li * 20) * scale));
+          ctx.restore();
+        }
+
+        // 13.5 - 16.5s: Cinema Video or Quiz Highlight
+        else if (t < 16.5) {
+          setUI('Rendering Cinema Highlight...', (t / DURATION) * 100);
+          const sw = Math.min(W * 0.84, 580 * scale), sh = sw * (9 / 16);
+          const sx = (W - sw) / 2, sy = (H - sh) / 2;
+
+          if (cinVidEl && cinVidEl.readyState >= 2) {
+            try { if (cinVidEl.paused) cinVidEl.play().catch(() => {}); } catch (e) {}
+            ctx.strokeStyle = v.accent; ctx.lineWidth = 6 * scale;
+            ctx.shadowColor = v.accent; ctx.shadowBlur = 22 * scale;
+            drawRoundRectPath(ctx, sx - 6 * scale, sy - 6 * scale, sw + 12 * scale, sh + 12 * scale, 18 * scale);
+            ctx.stroke(); ctx.shadowBlur = 0;
+
+            ctx.save();
+            drawRoundRectPath(ctx, sx, sy, sw, sh, 12 * scale); ctx.clip();
+            try { drawImageCover(ctx, cinVidEl, sx, sy, sw, sh, 1.0); } catch (e) {}
+            ctx.restore();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = v.gold;
+            ctx.font = `700 ${20 * scale}px "Plus Jakarta Sans", sans-serif`;
+            ctx.fillText('OUR FAVORITE MOMENT', W / 2, sy - 28 * scale);
+          } else {
+            // Animated Quiz Highlight Card
+            const q = appData.quiz[0] || createDefaultData().quiz[0];
+            const ch = 260 * scale, cy = (H - ch) / 2;
+            ctx.fillStyle = 'rgba(14, 9, 30, 0.82)';
+            drawRoundRectPath(ctx, sx, cy, sw, ch, 24 * scale); ctx.fill();
+            ctx.strokeStyle = v.gold; ctx.lineWidth = 2.5 * scale; ctx.stroke();
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = v.gold;
+            ctx.font = `700 ${15 * scale}px "Plus Jakarta Sans", sans-serif`;
+            ctx.fillText('MEMORY QUIZ HIGHLIGHT', W / 2, cy + 36 * scale);
+            ctx.fillStyle = '#fff8f0';
+            ctx.font = `600 ${22 * scale}px "Playfair Display", Georgia, serif`;
+            const ql = wrapTextLines(ctx, q.q, sw - 48 * scale, 2);
+            ql.forEach((ln, li) => ctx.fillText(ln, W / 2, cy + (76 + li * 28) * scale));
+
+            const ansBoxY = cy + 148 * scale;
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.28)';
+            drawRoundRectPath(ctx, sx + 32 * scale, ansBoxY, sw - 64 * scale, 58 * scale, 14 * scale); ctx.fill();
+            ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2 * scale; ctx.stroke();
+            ctx.fillStyle = '#d1fae5';
+            ctx.font = `700 ${18 * scale}px "Plus Jakarta Sans", sans-serif`;
+            ctx.fillText(`✓ ${q.opts[q.ans] || q.opts[0]}`, W / 2, ansBoxY + 35 * scale);
+          }
+        }
+
+        // 16.5 - 19.0s: Scratch-Off 2027 Promise Reveal
+        else if (t < 19.0) {
+          setUI('Rendering 2027 Promise...', (t / DURATION) * 100);
+          const p = (t - 16.5) / 2.5;
+          const cw = Math.min(W * 0.82, 540 * scale), ch = 220 * scale;
+          const cx = (W - cw) / 2, cy = (H - ch) / 2;
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = v.gold;
+          ctx.font = `700 ${20 * scale}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText('2027 PROMISE UNLOCKED', W / 2, cy - 28 * scale);
+
+          ctx.save();
+          drawRoundRectPath(ctx, cx, cy, cw, ch, 24 * scale); ctx.clip();
+          const cg = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+          cg.addColorStop(0, '#2e1748'); cg.addColorStop(1, '#5c2258');
+          ctx.fillStyle = cg; ctx.fillRect(cx, cy, cw, ch);
+
+          ctx.fillStyle = '#fff8f0';
+          ctx.font = `600 ${22 * scale}px "Playfair Display", Georgia, serif`;
+          const pl = wrapTextLines(ctx, appData.scratchPromise, cw - 52 * scale, 4);
+          pl.forEach((ln, li) => ctx.fillText(ln, W / 2, cy + 78 * scale + li * 30 * scale));
+
+          // Animated metallic foil sweep wipe
+          const wipeX = cx + Math.min(1, p * 1.25) * cw;
+          if (wipeX < cx + cw) {
+            const fg = ctx.createLinearGradient(wipeX, cy, cx + cw, cy + ch);
+            fg.addColorStop(0, '#f5c976'); fg.addColorStop(0.5, v.accent2); fg.addColorStop(1, '#d89b48');
+            ctx.fillStyle = fg; ctx.fillRect(wipeX, cy, (cx + cw) - wipeX, ch);
+          }
+          ctx.restore();
+
+          ctx.strokeStyle = 'rgba(255,224,178,0.65)'; ctx.lineWidth = 3 * scale;
+          drawRoundRectPath(ctx, cx, cy, cw, ch, 24 * scale); ctx.stroke();
+        }
+
+        // 19.0 - 24.0s: Sky Lanterns, Fireworks & Letter Finale
+        else {
+          setUI('Rendering Finale...', (t / DURATION) * 100);
+          bursts.forEach(b => {
+            if (t >= b.t && t < b.t + 1.8) {
+              drawFireworkBurst(b.x * W, b.y * H, (t - b.t) / 1.8, b.c);
+            }
+          });
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = v.gold;
+          ctx.font = `700 ${24 * scale}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText('HAPPY NEW YEAR 2027', W / 2, H * 0.34);
+
+          ctx.fillStyle = '#fff8f0';
+          ctx.shadowColor = v.accent; ctx.shadowBlur = 24 * scale;
+          ctx.font = `${90 * scale}px "Great Vibes", Georgia, cursive`;
+          ctx.fillText(title, W / 2, H * 0.44);
+          ctx.shadowBlur = 0;
+
+          const lw = Math.min(W * 0.84, 540 * scale), lh = 175 * scale;
+          const lx = (W - lw) / 2, ly = H * 0.51;
+          ctx.fillStyle = 'rgba(14, 9, 30, 0.68)';
+          drawRoundRectPath(ctx, lx, ly, lw, lh, 22 * scale); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,224,178,0.34)'; ctx.lineWidth = 2 * scale; ctx.stroke();
+
+          ctx.fillStyle = '#fff8f0';
+          ctx.font = `500 ${19 * scale}px "Playfair Display", Georgia, serif`;
+          const fLines = wrapTextLines(ctx, appData.finaleLetter, lw - 52 * scale, 4);
+          fLines.forEach((ln, li) => ctx.fillText(ln, W / 2, ly + 46 * scale + li * 30 * scale));
+
+          // Smooth fade to night at very end
+          if (t > 22.8) {
+            ctx.fillStyle = `rgba(7,3,20,${((t - 22.8) / 1.2).toFixed(3)})`;
+            ctx.fillRect(0, 0, W, H);
+          }
+        }
+      }
+
+      activeRecorder.start(200);
+      const startTime = performance.now();
+
+      function step(now) {
+        if (exportCancelled) return;
+        const elapsed = (now - startTime) / 1000;
+        drawFrame(Math.min(DURATION, elapsed));
+        if (elapsed < DURATION) {
+          activeExportRaf = requestAnimationFrame(step);
+        } else {
+          setUI('Finalizing video file...', 100);
+          try { if (activeRecorder && activeRecorder.state !== 'inactive') activeRecorder.stop(); } catch (e) {}
+        }
+      }
+      activeExportRaf = requestAnimationFrame(step);
+    }
+
+    document.getElementById('btn-start-render').onclick = startVideoExport;
+    document.getElementById('btn-dl-again').onclick = () => {
+      if (exportedBlob) triggerDirectDownload(exportedBlob, exportedFilename);
+    };
+    document.getElementById('btn-dl-rerender').onclick = () => showDlView('dl-config-view');
+
+    // =========================================================================
+    // 3D ANIMATION LOOP
+    // =========================================================================
+    let lastT = performance.now(), elapsedT = 0;
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastT) / 1000, 0.05);
+      lastT = now; elapsedT += dt;
+      if (!threeReady) return;
+
+      if (!isUnlocked) {
+        camera.position.x = Math.sin(elapsedT * 0.14) * 18 + parallaxX;
+        camera.position.z = Math.cos(elapsedT * 0.14) * 18;
+        camera.position.y = 7.2 + Math.sin(elapsedT * 0.35) * 0.55 - parallaxY;
+        camera.lookAt(0, 1.5, 0);
+      } else {
+        camera.position.x += (camGoal.x + parallaxX - camera.position.x) * Math.min(1, dt * 2.6);
+        camera.position.y += (camGoal.y - parallaxY - camera.position.y) * Math.min(1, dt * 2.6);
+        camera.position.z += (camGoal.z - camera.position.z) * Math.min(1, dt * 2.6);
+        lookCurrent.lerp(lookGoal, Math.min(1, dt * 2.6));
+        camera.lookAt(lookCurrent);
+      }
+
+      const bounce = currentStop === 5 ? 0.18 : 0.06;
+      avatar1.position.x += (avGoal.x - 0.45 - avatar1.position.x) * dt * 2.2;
+      avatar1.position.z += (avGoal.z - avatar1.position.z) * dt * 2.2;
+      avatar1.position.y = 0.48 + Math.abs(Math.sin(elapsedT * 2.8)) * bounce;
+      avatar2.position.x += (avGoal.x + 0.45 - avatar2.position.x) * dt * 2.2;
+      avatar2.position.z += (avGoal.z - avatar2.position.z) * dt * 2.2;
+      avatar2.position.y = 0.48 + Math.abs(Math.sin(elapsedT * 2.8 + 0.6)) * bounce;
+
+      heartGroup.rotation.y = Math.sin(elapsedT * 0.7) * 0.25;
+      heartGroup.position.y = 2.6 + Math.sin(elapsedT * 1.4) * 0.14;
+
+      for (let i = activeLanterns.length - 1; i >= 0; i--) {
+        const l = activeLanterns[i];
+        l.position.y += l.userData.speed * dt;
+        l.position.x += Math.sin(elapsedT * 1.2 + l.userData.sway) * dt * 0.5;
+        if (l.position.y > 32) { scene.remove(l); activeLanterns.splice(i, 1); }
+      }
+
+      if (isUnlocked && currentStop === 8 && Math.random() < dt * 0.85) launchFirework();
+      for (let i = fireworks.length - 1; i >= 0; i--) {
+        const fw = fireworks[i]; fw.life += dt;
+        const arr = fw.pts.geometry.attributes.position.array;
+        for (let p = 0; p < fw.vels.length; p++) {
+          fw.vels[p].y -= 2.4 * dt;
+          arr[p * 3] += fw.vels[p].x * dt; arr[p * 3 + 1] += fw.vels[p].y * dt; arr[p * 3 + 2] += fw.vels[p].z * dt;
+        }
+        fw.pts.geometry.attributes.position.needsUpdate = true;
+        fw.pts.material.opacity = Math.max(0, 1 - fw.life / fw.maxLife);
+        if (fw.life >= fw.maxLife) { scene.remove(fw.pts); fireworks.splice(i, 1); }
+      }
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      if (!threeReady) return;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    (async function init() {
+      buildSampleArtworks();
+      initThree();
+
+      if (isViewerMode) {
+        document.getElementById('btn-open-custom').classList.add('hidden');
+        const ov = document.getElementById('viewer-status-overlay');
+        ov.classList.remove('hidden');
+
+        if (!APP_CONFIG.SUPABASE_URL || !APP_CONFIG.SUPABASE_ANON_KEY) {
+          document.getElementById('vs-spinner').classList.add('hidden');
+          document.getElementById('vs-title').textContent = 'Link Not Configured';
+          document.getElementById('vs-desc').textContent = 'This host has not added Supabase keys yet.';
+          return;
+        }
+        try {
+          const remote = await fetchTourFromSupabase(SHARE_ID);
+          if (!remote) {
+            document.getElementById('vs-spinner').classList.add('hidden');
+            document.getElementById('vs-title').textContent = 'Tour Not Found';
+            document.getElementById('vs-desc').textContent = 'This private link may have expired or been mistyped.';
+            return;
+          }
+          appData = { ...createDefaultData(), ...remote };
+          ov.classList.add('hidden');
+        } catch (err) {
+          document.getElementById('vs-spinner').classList.add('hidden');
+          document.getElementById('vs-title').textContent = 'Could Not Open Tour';
+          document.getElementById('vs-desc').textContent = 'Please check your internet connection and try again.';
+          return;
+        }
+      } else {
+        const draft = await loadLocalDraft();
+        if (draft) appData = { ...createDefaultData(), ...draft };
+      }
+
+      syncHeaderAndLock();
+      updateNavUI();
+      requestAnimationFrame(animate);
+    })();
+  })();
+  </script>
+</body>
+</html>
